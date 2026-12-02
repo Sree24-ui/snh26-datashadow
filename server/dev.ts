@@ -3,8 +3,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { pathToFileURL } from 'node:url';
-import { handleDerived, received } from './handler';
-import { handleEncrypted } from './encrypted';
+import { handleDerived, received } from './handler.js';
+import { handleEncrypted } from './encrypted.js';
 
 const MIME: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
 export const naiveReceived: string[] = [];

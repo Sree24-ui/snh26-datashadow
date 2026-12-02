@@ -1,4 +1,4 @@
-import type { DerivedRequest } from './contract';
+import type { DerivedRequest } from './contract.js';
 
 // ponytail: localStorage outbox. Ceiling: ~5 MB and main-thread sync; IndexedDB if bodies ever grow.
 const KEY = 'datashadow-outbox';

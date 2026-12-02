@@ -1,4 +1,4 @@
-import { validateOutbound } from './validate';
+import { validateOutbound } from './validate.js';
 
 export interface EgressRecord {
   at: number;

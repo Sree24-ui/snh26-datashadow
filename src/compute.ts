@@ -1,4 +1,4 @@
-import { BANDS, type DerivedRequest } from './contract';
+import { BANDS, type DerivedRequest } from './contract.js';
 
 export interface Profile {
   dob: string; monthlyIncome: number; monthlyDebt: number; loanAmount: number; tenureMonths: number;

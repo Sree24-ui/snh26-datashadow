@@ -1,15 +1,15 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import './style.css';
-import { PROFILE_FIELDS, type DerivedResponse, type EncryptedResponse } from './contract';
-import { classifyField, detect } from './classify';
-import { derive, emi, features, type Profile } from './compute';
-import { createSession, getHE } from './he';
-import { riskLabel } from './scoring';
-import { COMPUTATIONS, plan, type Decision } from './planner';
-import { EgressBlocked, Offline, egressLog, net, onEgress, send, type EgressRecord } from './egress';
-import { outbox } from './queue';
-import { syntheticProfile } from './synthetic';
+import { PROFILE_FIELDS, type DerivedResponse, type EncryptedResponse } from './contract.js';
+import { classifyField, detect } from './classify.js';
+import { derive, emi, features, type Profile } from './compute.js';
+import { createSession, getHE } from './he.js';
+import { riskLabel } from './scoring.js';
+import { COMPUTATIONS, plan, type Decision } from './planner.js';
+import { EgressBlocked, Offline, egressLog, net, onEgress, send, type EgressRecord } from './egress.js';
+import { outbox } from './queue.js';
+import { syntheticProfile } from './synthetic.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 type Kid = Node | string;

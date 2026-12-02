@@ -1,4 +1,4 @@
-import { PROFILE_FIELDS } from './contract';
+import { PROFILE_FIELDS } from './contract.js';
 
 export type Where = 'LOCAL' | 'REMOTE_DERIVED' | 'REMOTE_ENCRYPTED' | 'REMOTE_PUBLIC' | 'DENY';
 export interface Computation {

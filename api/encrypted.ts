@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleEncrypted } from '../server/encrypted';
+import { handleEncrypted } from '../server/encrypted.js';
 
 // Vercel Node function (Fluid Compute). Needs no keys: it only multiplies ciphertext by public weights.
 export default async function (req: IncomingMessage, res: ServerResponse) {

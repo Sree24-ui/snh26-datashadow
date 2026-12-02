@@ -1,5 +1,5 @@
 import SEAL from 'node-seal';
-import { ENCRYPTED_PARAMS, type EncryptedRequest, type EncryptedResponse } from './contract';
+import { ENCRYPTED_PARAMS, type EncryptedRequest, type EncryptedResponse } from './contract.js';
 
 type Lib = Awaited<ReturnType<typeof SEAL>>;
 type PlainText = ReturnType<Lib['PlainText']>;

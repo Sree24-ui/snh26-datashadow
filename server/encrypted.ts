@@ -1,8 +1,8 @@
-import { type EncryptedResponse } from '../src/contract';
-import { applyWeights } from '../src/he';
-import { RISK_BIAS, RISK_THRESHOLDS, RISK_WEIGHTS } from '../src/scoring';
-import { validateOutbound } from '../src/validate';
-import { received } from './handler';
+import { type EncryptedResponse } from '../src/contract.js';
+import { applyWeights } from '../src/he.js';
+import { RISK_BIAS, RISK_THRESHOLDS, RISK_WEIGHTS } from '../src/scoring.js';
+import { validateOutbound } from '../src/validate.js';
+import { received } from './handler.js';
 
 export async function handleEncrypted(raw: string): Promise<{ status: number; body: EncryptedResponse | { error: string[] } }> {
   let parsed: unknown;

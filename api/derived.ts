@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleDerived } from '../server/handler';
+import { handleDerived } from '../server/handler.js';
 
 // Vercel Node function. Body is read raw so the server validates exactly what arrived.
 export default async function (req: IncomingMessage, res: ServerResponse) {

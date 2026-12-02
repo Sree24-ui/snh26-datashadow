@@ -53,7 +53,8 @@ Reference: the raw synthetic profile is 273 B, so the encrypted request is about
 **Why not just hash the identifiers?** Unsalted SHA-256 measured at about 1.8 million hashes per second on one thread. A hashed pincode was recovered in 0.24 s and a hashed date of birth in 0.02 s (both searched for real). Extrapolating from that rate, not measured: worst case about 0.6 hours for an Indian mobile number, 12 hours for an Aadhaar number, 460 hours for a PAN, on one CPU thread. A GPU is far faster and was not measured.
 
 ## Limits
-- Local only so far: serverless hosting of the encrypted endpoint is untested (request is about 435 KB, response about 310 KB, against Vercel's 4.5 MB body cap).
+- Hosted check done once on Vercel (`npx tsx bench/hosted.mts <url>`): 8 of 8 encrypted round trips decrypted to the plaintext score, a garbage ciphertext and an extra field were both rejected with 422. The 4 s median it printed includes starting the `vercel curl` process and uploading 445 KB, so it is an upper bound, not a browser latency. The egress harness has not been rerun against the hosted URL.
+- Relative imports carry `.js` extensions because Vercel runs the API functions as Node ES modules.
 - Encrypted path costs roughly 400x the bytes of the bands request, and the client learns per-feature contributions, so the server's weights are not private.
 - The CSP includes `unsafe-eval` and `wasm-unsafe-eval` because node-seal needs them; `connect-src 'self'` still limits network access to the same origin.
 - Linear functions only, no result integrity. See the in-app limits section for the full threat model.

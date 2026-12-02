@@ -1,4 +1,4 @@
-import { BANDS, type DerivedRequest, type DerivedResponse } from './contract';
+import { BANDS, type DerivedRequest, type DerivedResponse } from './contract.js';
 
 /**
  * Server-held policy table (the reason this computation is remote: the bank's rules are not

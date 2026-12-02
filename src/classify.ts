@@ -1,5 +1,5 @@
-import { PROFILE_FIELDS } from './contract';
-import { verhoeffValid } from './verhoeff';
+import { PROFILE_FIELDS } from './contract.js';
+import { verhoeffValid } from './verhoeff.js';
 
 export type DetectorId = 'pan' | 'aadhaar' | 'mobile' | 'ifsc' | 'pincode' | 'email' | 'dob';
 export interface Detection { id: DetectorId; match: string }

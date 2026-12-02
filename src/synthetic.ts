@@ -1,4 +1,4 @@
-import { verhoeffCheckDigit } from './verhoeff';
+import { verhoeffCheckDigit } from './verhoeff.js';
 
 /** Seeded synthetic profile. Every identifier passes its format/checksum, so detectors fire on it. */
 export function syntheticProfile(seed = 1) {

@@ -1,7 +1,7 @@
-import type { DerivedResponse } from '../src/contract';
-import type { DerivedRequest } from '../src/contract';
-import { scoreBands } from '../src/scoring';
-import { validateOutbound } from '../src/validate';
+import type { DerivedResponse } from '../src/contract.js';
+import type { DerivedRequest } from '../src/contract.js';
+import { scoreBands } from '../src/scoring.js';
+import { validateOutbound } from '../src/validate.js';
 
 /** Test-mode only (HARNESS=1): keeps every body the server received so the harness can inspect it. */
 export const received: string[] = [];

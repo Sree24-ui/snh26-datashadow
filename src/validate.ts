@@ -1,5 +1,5 @@
-import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, TENURE_MAX, TENURE_MIN } from './contract';
-import { detect } from './classify';
+import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, TENURE_MAX, TENURE_MIN } from './contract.js';
+import { detect } from './classify.js';
 
 export interface Verdict { ok: boolean; errors: string[] }
 
