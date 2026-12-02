@@ -13,7 +13,7 @@ async function init() {
   parms.setPolyModulusDegree(8192);
   parms.setCoeffModulus(seal.CoeffModulus.Create(8192, Int32Array.from([60, 40, 40, 60])));
   const context = seal.Context(parms, true, seal.SecurityLevel.tc128);
-  return { seal, context, encoder: seal.CKKSEncoder(context) };
+  return { seal, context, encoder: seal.CKKSEncoder(context), evaluator: seal.Evaluator(context) };
 }
 let lib: ReturnType<typeof init> | null = null;
 export const getHE = () => (lib ??= init());
@@ -26,27 +26,35 @@ export async function createSession() {
   const decryptor = seal.Decryptor(context, keygen.secretKey());
   return {
     encrypt(x: readonly number[]): EncryptedRequest {
-      return { params: ENCRYPTED_PARAMS, ct: encryptor.encrypt(encoder.encode(Float64Array.from(x), SCALE) as PlainText)!.save() };
+      const pt = encoder.encode(Float64Array.from(x), SCALE) as PlainText;
+      const ct = encryptor.encrypt(pt)!;
+      try { return { params: ENCRYPTED_PARAMS, ct: ct.save() }; } finally { pt.delete(); ct.delete(); }
     },
     /** Decrypts the server's per-feature products and adds them up here. */
     decrypt(r: EncryptedResponse): { contributions: number[]; score: number } {
       const ct = seal.CipherText();
-      ct.load(context, r.ct);
-      const slots = encoder.decode(decryptor.decrypt(ct)!) as Float64Array;
-      const contributions = Array.from(slots.slice(0, N_FEATURES));
-      return { contributions, score: r.bias + contributions.reduce((a, b) => a + b, 0) };
+      const pt = seal.PlainText();
+      try {
+        ct.load(context, r.ct);
+        decryptor.decrypt(ct, pt);
+        const contributions = Array.from((encoder.decode(pt) as Float64Array).slice(0, N_FEATURES));
+        return { contributions, score: r.bias + contributions.reduce((a, b) => a + b, 0) };
+      } finally { ct.delete(); pt.delete(); }
     },
   };
 }
 
 /** Server side: multiply the encrypted features by the policy weights. Needs no keys. */
 export async function applyWeights(ctB64: string, weights: readonly number[]): Promise<string> {
-  const { seal, context, encoder } = await getHE();
+  const { seal, context, encoder, evaluator } = await getHE();
+  // SEAL objects live on the WASM heap and are not garbage collected: free them or a long-lived server leaks.
   const ct = seal.CipherText();
-  ct.load(context, ctB64); // throws if this is not a ciphertext under our parameters
-  const evaluator = seal.Evaluator(context);
   const out = seal.CipherText();
-  evaluator.multiplyPlain(ct, encoder.encode(Float64Array.from(weights), SCALE) as PlainText, out);
-  evaluator.rescaleToNext(out, out);
-  return out.save();
+  const w = encoder.encode(Float64Array.from(weights), SCALE) as PlainText;
+  try {
+    ct.load(context, ctB64); // throws if this is not a ciphertext under our parameters
+    evaluator.multiplyPlain(ct, w, out);
+    evaluator.rescaleToNext(out, out);
+    return out.save();
+  } finally { ct.delete(); out.delete(); w.delete(); }
 }

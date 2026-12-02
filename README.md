@@ -5,7 +5,7 @@ A loan pre-check that never sees your profile. The browser classifies fields, de
 ## Run
 ```bash
 pnpm install
-pnpm test            # 20 unit tests, including "only src/egress.ts may touch the network"
+pnpm test            # 21 unit tests, including "only src/egress.ts may touch the network"
 pnpm build && pnpm serve   # http://localhost:4173
 pnpm bench           # utility vs granularity, latency and bytes, hash recoverability -> bench/out/report.json
 PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a leaky control; omit PW_CHROMIUM if Playwright's own browser is installed

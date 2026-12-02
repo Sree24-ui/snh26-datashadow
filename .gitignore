@@ -2,3 +2,4 @@ node_modules
 dist
 harness/out
 .DS_Store
+.vercel

@@ -6,6 +6,7 @@ import { validateOutbound } from '../src/validate';
 import { handleEncrypted } from '../server/encrypted';
 import { syntheticProfile } from '../src/synthetic';
 import { ENCRYPTED_PARAMS } from '../src/contract';
+import { applyWeights } from '../src/he';
 
 const profile = () => { const p = syntheticProfile(5); return { dob: p.dob, monthlyIncome: +p.monthlyIncome, monthlyDebt: +p.monthlyDebt, loanAmount: +p.loanAmount, tenureMonths: +p.tenureMonths }; };
 
@@ -36,5 +37,12 @@ describe('encrypted risk score', () => {
     const x = features(profile(), new Date('2026-12-01'));
     const a = (await createSession()).encrypt(x).ct, b = (await createSession()).encrypt(x).ct;
     expect(a).not.toBe(b);
+  }, 60_000);
+  it('server evaluation does not leak WASM heap across requests', async () => {
+    const { ct } = (await createSession()).encrypt(features(profile(), new Date('2026-12-01')));
+    for (let i = 0; i < 20; i++) await applyWeights(ct, [1, 1, 1, 1, 1]);
+    const before = process.memoryUsage().rss;
+    for (let i = 0; i < 200; i++) await applyWeights(ct, [1, 1, 1, 1, 1]);
+    expect(process.memoryUsage().rss - before).toBeLessThan(60e6); // unfixed code grows ~1 MB per request
   }, 60_000);
 });
