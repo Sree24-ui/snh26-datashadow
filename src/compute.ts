@@ -1,0 +1,55 @@
+import { BANDS, type DerivedRequest } from './contract';
+
+export interface Profile {
+  dob: string; monthlyIncome: number; monthlyDebt: number; loanAmount: number; tenureMonths: number;
+}
+
+// Band edges. Equal-frequency on the synthetic population (see bench/bench.ts), rounded to readable numbers.
+// ponytail: fit to synthetic data; refit on real applicant data before relying on the utility numbers.
+// The first and last bands are open-ended, so out-of-range real values still land somewhere sensible.
+export const EDGES = { dti: [0.18, 0.25, 0.33], income: [55_000, 85_000, 115_000], age: [31, 40, 48], loan: [400_000, 700_000, 1_100_000] } as const;
+const idx = (v: number, edges: readonly number[]) => edges.filter((e) => v >= e).length;
+const pick = <T extends readonly string[]>(bands: T, i: number): T[number] => bands[i]!;
+
+export function dtiBand(income: number, debt: number): DerivedRequest['dtiBand'] {
+  return pick(BANDS.dtiBand, idx(income > 0 ? debt / income : 1, EDGES.dti));
+}
+export function incomeBand(income: number): DerivedRequest['incomeBand'] {
+  return pick(BANDS.incomeBand, idx(income, EDGES.income));
+}
+/** Completed years of age. */
+const ageYears = (dob: string, now: Date) => {
+  const b = new Date(dob);
+  let a = now.getUTCFullYear() - b.getUTCFullYear();
+  if (now.getUTCMonth() < b.getUTCMonth() || (now.getUTCMonth() === b.getUTCMonth() && now.getUTCDate() < b.getUTCDate())) a--;
+  return a;
+};
+export function ageBand(dob: string, now: Date): DerivedRequest['ageBand'] {
+  return pick(BANDS.ageBand, idx(ageYears(dob, now), EDGES.age));
+}
+export function loanBand(amount: number): DerivedRequest['loanBand'] {
+  return pick(BANDS.loanBand, idx(amount, EDGES.loan));
+}
+
+/** The minimum representation the server needs: coarse bands + public tenure. */
+export function derive(p: Profile, now = new Date()): DerivedRequest {
+  return {
+    dtiBand: dtiBand(p.monthlyIncome, p.monthlyDebt),
+    incomeBand: incomeBand(p.monthlyIncome),
+    ageBand: ageBand(p.dob, now),
+    loanBand: loanBand(p.loanAmount),
+    tenureMonths: p.tenureMonths,
+  };
+}
+
+/** Standard reducing-balance EMI in rupees. annualPct e.g. 11.5. */
+export function emi(principal: number, annualPct: number, months: number): number {
+  const r = annualPct / 12 / 100;
+  return r === 0 ? principal / months : (principal * r * (1 + r) ** months) / ((1 + r) ** months - 1);
+}
+
+/** Normalised numeric features for the encrypted linear score. Capped so ciphertext values stay small. */
+export function features(p: Profile, now = new Date()): number[] {
+  const cap = (v: number, hi: number) => Math.min(Math.max(v, 0), hi);
+  return [cap(p.monthlyIncome / 1e5, 3), cap(p.monthlyDebt / 1e5, 3), cap(p.loanAmount / 1e6, 5), cap(ageYears(p.dob, now) / 100, 1), cap(p.tenureMonths / 360, 1)];
+}

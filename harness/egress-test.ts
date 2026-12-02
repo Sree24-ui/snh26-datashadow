@@ -1,0 +1,96 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { chromium, type Page } from 'playwright';
+import { PROFILE_FIELDS } from '../src/contract';
+import { syntheticProfile } from '../src/synthetic';
+import { features } from '../src/compute';
+import { riskPlain } from '../src/scoring';
+import { naiveReceived, start } from '../server/dev';
+import { received } from '../server/handler';
+
+process.env.HARNESS = '1';
+const SEEDS = [11, 22, 33, 44, 55];
+const sensitiveKeys = PROFILE_FIELDS.filter((f) => f.sensitive).map((f) => f.key);
+
+interface Row { scoreErr?: number; workflow: string; seed: number; requests: number; planted: number; leakedBrowser: number; leakedServer: number; blocked: number; note: string }
+const rows: Row[] = [];
+
+async function fill(page: Page, p: Record<string, string>) {
+  for (const [k, v] of Object.entries(p)) await page.fill(`#f-${k}`, v);
+}
+
+async function main() {
+  const srv = await start(0); // port 0: pick a free port
+  const base = `http://localhost:${srv.port}`;
+  const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined }); // PW_CHROMIUM: reuse an already-installed Chromium
+  try {
+    for (const seed of SEEDS) {
+      const p = syntheticProfile(seed);
+      const canaries = sensitiveKeys.map((k) => (p as Record<string, string>)[k]!).filter((v) => v.length >= 4);
+
+      for (const wf of ['online-check', 'offline-then-online', 'guard-attempt', 'control-naive'] as const) {
+        const ctx = await browser.newContext();
+        const page = await ctx.newPage();
+        const seen: string[] = [];
+        page.on('request', (r) => { if (r.url().startsWith(base)) seen.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`); else seen.push(`EXTERNAL ${r.method()} ${r.url()} ${r.postData() ?? ''}`); });
+        const sBefore = received.length, nBefore = naiveReceived.length;
+        let note = '';
+        let scoreErr: number | undefined;
+        if (wf === 'control-naive') {
+          await page.goto(`${base}/naive`);
+          await fill(page, p as Record<string, string>);
+          await page.click('#go'); await page.waitForSelector('#out:not(:empty)');
+        } else {
+          await page.goto(base);
+          await fill(page, p as Record<string, string>);
+          if (wf === 'online-check') {
+            await page.click('#run'); await page.waitForSelector('#result .result');
+            await page.waitForSelector('[data-score]');
+            const shown = Number(await page.getAttribute('[data-score]', 'data-score'));
+            const q = p as Record<string, string>;
+            const ref = riskPlain(features({ dob: q.dob!, monthlyIncome: +q.monthlyIncome!, monthlyDebt: +q.monthlyDebt!, loanAmount: +q.loanAmount!, tenureMonths: +q.tenureMonths! }));
+            scoreErr = Math.abs(shown - ref);
+          } else if (wf === 'offline-then-online') {
+            await page.check('#offline'); await page.click('#run'); await page.waitForSelector('#result .result');
+            note = 'offline: ' + (await page.textContent('#result h3'));
+            const riskChip = await page.locator('.row', { hasText: 'Risk score' }).locator('.chip').textContent();
+            if (riskChip !== 'not allowed') note += ' RISK-NOT-DENIED-OFFLINE';
+            await page.uncheck('#offline'); await page.waitForFunction(() => document.querySelector('#result h3')?.textContent === 'Result', null, { timeout: 5000 });
+            note += ' → ' + (await page.textContent('#result h3'));
+          } else {
+            await page.click('#run'); await page.waitForSelector('#result .result');
+            await page.click('text=Try sending it anyway'); await page.waitForSelector('.chip.blocked');
+          }
+        }
+        const blocked = await page.locator('.chip.blocked').count();
+        const serverBodies = wf === 'control-naive' ? naiveReceived.slice(nBefore) : received.slice(sBefore);
+        const leakedBrowser = canaries.filter((c) => seen.some((s) => s.includes(c))).length;
+        const leakedServer = canaries.filter((c) => serverBodies.some((s) => s.includes(c))).length;
+        const external = seen.filter((s) => s.startsWith('EXTERNAL')).length;
+        rows.push({ scoreErr, workflow: wf, seed, requests: seen.filter((s) => /POST/.test(s)).length, planted: canaries.length, leakedBrowser, leakedServer, blocked, note: external ? `${note} EXTERNAL REQUESTS: ${external}` : note });
+        await ctx.close();
+      }
+    }
+  } finally { await browser.close(); await srv.close(); }
+
+  console.table(rows.map(({ note, ...r }) => r));
+  const errs = rows.flatMap((r) => (r.scoreErr === undefined ? [] : [r.scoreErr]));
+  const app = rows.filter((r) => r.workflow !== 'control-naive');
+  const ctl = rows.filter((r) => r.workflow === 'control-naive');
+  const sum = (rs: Row[], k: 'planted' | 'leakedBrowser' | 'leakedServer') => rs.reduce((a, r) => a + r[k], 0);
+  const summary = {
+    appWorkflows: app.length, appCanariesPlanted: sum(app, 'planted'), appLeakedBrowser: sum(app, 'leakedBrowser'), appLeakedServer: sum(app, 'leakedServer'),
+    controlRuns: ctl.length, controlPlanted: sum(ctl, 'planted'), controlLeakedBrowser: sum(ctl, 'leakedBrowser'), controlLeakedServer: sum(ctl, 'leakedServer'),
+    external: rows.filter((r) => r.note.includes('EXTERNAL')).length,
+    encryptedScoreMaxAbsErr: errs.length ? Math.max(...errs) : null, encryptedRuns: errs.length,
+    offlineRiskDenied: rows.filter((r) => r.note.includes('RISK-NOT-DENIED-OFFLINE')).length === 0,
+    guardBlocked: rows.filter((r) => r.workflow === 'guard-attempt').every((r) => r.blocked > 0),
+  };
+  console.log(summary);
+  mkdirSync('harness/out', { recursive: true });
+  writeFileSync('harness/out/report.json', JSON.stringify({ at: new Date().toISOString(), summary, rows }, null, 2));
+  const pass = summary.appLeakedBrowser === 0 && summary.appLeakedServer === 0 && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
+    && summary.controlLeakedBrowser === summary.controlPlanted && summary.controlLeakedServer === summary.controlPlanted;
+  console.log(pass ? 'PASS' : 'FAIL');
+  process.exit(pass ? 0 : 1);
+}
+void main();

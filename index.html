@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'" />
+  <title>DataShadow — a loan pre-check that never sees your profile</title>
+  <meta name="description" content="Browser-first loan pre-check. Your profile is classified and computed on here; the server only receives coarse bands, and you can watch every byte that leaves." />
+</head>
+<body>
+  <a class="skip" href="#plan-h">Skip to results</a>
+  <header class="bar">
+    <div>
+      <h1>DataShadow</h1>
+      <p class="tag">A loan pre-check that never sees your profile.</p>
+    </div>
+    <label class="switch"><input type="checkbox" id="offline" role="switch" /><span>Simulate offline</span></label>
+  </header>
+  <main class="grid">
+    <section aria-labelledby="profile-h" class="col">
+      <h2 id="profile-h">Your profile <small>stays in this browser</small></h2>
+      <form id="profile" novalidate></form>
+      <div class="actions">
+        <button type="button" id="load" class="btn">Load synthetic profile</button>
+        <button type="submit" form="profile" id="run" class="btn primary">Check eligibility</button>
+      </div>
+      <p id="form-error" class="error" role="alert" hidden></p>
+    </section>
+    <section aria-labelledby="plan-h" class="col">
+      <h2 id="plan-h">Where each computation ran</h2>
+      <div id="plan"><p class="empty">Load a profile and run the check. Each computation is assigned to the browser or the server, with the reason.</p></div>
+      <div id="result" aria-live="polite"></div>
+    </section>
+    <section aria-labelledby="out-h" class="col">
+      <h2 id="out-h">What left this browser</h2>
+      <p id="proof" class="proof" aria-live="polite">Nothing has been sent yet.</p>
+      <ol id="log" class="log"></ol>
+    </section>
+  </main>
+  <footer class="limits">
+    <h2>What this does not protect against</h2>
+    <p>In scope: an honest-but-curious server and its logs, a network observer of request bodies, and a buggy client code path trying to send a field outside the contract. Out of scope: a compromised browser or extension, WebRTC or DNS side channels, traffic analysis of request sizes and timing, a malicious server returning wrong results, re-identification from the bands themselves when combined with outside data, and model privacy: the encrypted score reveals each feature's contribution, so a user can recover the server's weights. The encrypted request is about 435 KB against under 1 KB for bands, and the page's content security policy allows eval because the encryption library needs it (network access is still same-origin only). All data here is synthetic.</p>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

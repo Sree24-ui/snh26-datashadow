@@ -1,0 +1,46 @@
+import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, TENURE_MAX, TENURE_MIN } from './contract';
+import { detect } from './classify';
+
+export interface Verdict { ok: boolean; errors: string[] }
+
+/** Shared by the browser egress guard and the server: the same rules on both ends. */
+export function validateOutbound(endpoint: string, payload: unknown): Verdict {
+  if (endpoint === '/api/encrypted') return validateEncrypted(payload);
+  const errors: string[] = [];
+  const allowed = (ENDPOINTS as Record<string, readonly string[]>)[endpoint];
+  if (!allowed) return { ok: false, errors: [`endpoint ${endpoint} is not in the contract`] };
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    return { ok: false, errors: ['payload must be a plain object'] };
+  }
+  const obj = payload as Record<string, unknown>;
+  for (const k of Object.keys(obj)) if (!allowed.includes(k)) errors.push(`field "${k}" is not in the contract`);
+  for (const k of allowed) if (!(k in obj)) errors.push(`field "${k}" is missing`);
+  for (const [k, bands] of Object.entries(BANDS)) {
+    if (k in obj && !(bands as readonly unknown[]).includes(obj[k])) errors.push(`"${k}" is not an allowed band value`);
+  }
+  const t = obj.tenureMonths;
+  if ('tenureMonths' in obj && !(Number.isInteger(t) && (t as number) >= TENURE_MIN && (t as number) <= TENURE_MAX)) {
+    errors.push('"tenureMonths" must be an integer in range');
+  }
+  // Defence in depth: even a contract-shaped body must not contain an identifier pattern.
+  for (const hit of detect(JSON.stringify(payload))) errors.push(`body contains a ${hit.id} pattern`);
+  return { ok: errors.length === 0, errors };
+}
+
+/**
+ * Ciphertext is opaque, so the shape is what we can check: exact keys, fixed parameter set, base64 only,
+ * bounded size. The identifier detectors are NOT run on ct: random base64 would trip them by chance
+ * (a 500 KB string contains many 6-digit runs). The server additionally refuses anything that does not
+ * deserialise as a ciphertext under these parameters.
+ */
+function validateEncrypted(payload: unknown): Verdict {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return { ok: false, errors: ['payload must be a plain object'] };
+  const o = payload as Record<string, unknown>;
+  const errors: string[] = [];
+  for (const k of Object.keys(o)) if (k !== 'params' && k !== 'ct') errors.push(`field "${k}" is not in the contract`);
+  if (o.params !== ENCRYPTED_PARAMS) errors.push('"params" is not the agreed parameter set');
+  if (typeof o.ct !== 'string' || o.ct.length < 1000 || o.ct.length > MAX_CT_B64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(o.ct)) {
+    errors.push('"ct" must be base64 ciphertext of a bounded size');
+  }
+  return { ok: errors.length === 0, errors };
+}

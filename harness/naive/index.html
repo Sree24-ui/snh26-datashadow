@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Control: the naive app</title></head>
+<body><h1>Control (B0): the conventional architecture</h1>
+<p>Same fields, same task. Sends the whole profile to the server, as most apps do.</p>
+<form id="f"></form><button id="go" type="button">Check eligibility</button><pre id="out"></pre>
+<script>
+const keys=['fullName','dob','mobile','email','pan','aadhaar','ifsc','pincode','monthlyIncome','monthlyDebt','loanAmount','tenureMonths'];
+const f=document.getElementById('f');
+for(const k of keys){const i=document.createElement('input');i.id='f-'+k;i.name=k;i.placeholder=k;f.append(i,document.createElement('br'));}
+document.getElementById('go').onclick=async()=>{
+  const profile=Object.fromEntries(keys.map(k=>[k,document.getElementById('f-'+k).value]));
+  const r=await fetch('/api/naive',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(profile)});
+  document.getElementById('out').textContent='server said '+r.status;
+};
+</script></body></html>
