@@ -8,6 +8,10 @@ import { naiveReceived, start } from '../server/dev';
 import { received } from '../server/handler';
 
 process.env.HARNESS = '1';
+// HARNESS_URL: run the app workflows against a hosted deployment (control page stays local: it only exists in the dev server).
+// Hosted runs cannot read server logs, so the server-side leak count is skipped there; browser-side counting still applies.
+const HOSTED = process.env.HARNESS_URL?.replace(/\/$/, '');
+const TOKEN = process.env.VERCEL_OIDC_TOKEN; // lets the browser through Vercel Deployment Protection (preview deployments of the same project)
 const SEEDS = [11, 22, 33, 44, 55];
 const sensitiveKeys = PROFILE_FIELDS.filter((f) => f.sensitive).map((f) => f.key);
 
@@ -20,7 +24,8 @@ async function fill(page: Page, p: Record<string, string>) {
 
 async function main() {
   const srv = await start(0); // port 0: pick a free port
-  const base = `http://localhost:${srv.port}`;
+  const localBase = `http://localhost:${srv.port}`;
+  if (HOSTED && !TOKEN) throw new Error('hosted run needs VERCEL_OIDC_TOKEN (run via `vercel env run --`)');
   const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined }); // PW_CHROMIUM: reuse an already-installed Chromium
   try {
     for (const seed of SEEDS) {
@@ -28,7 +33,10 @@ async function main() {
       const canaries = sensitiveKeys.map((k) => (p as Record<string, string>)[k]!).filter((v) => v.length >= 4);
 
       for (const wf of ['online-check', 'offline-then-online', 'guard-attempt', 'control-naive'] as const) {
+        const base = HOSTED && wf !== 'control-naive' ? HOSTED : localBase;
         const ctx = await browser.newContext();
+        // Attach the token to requests for the hosted origin only, never to any other host.
+        if (base === HOSTED) await ctx.route(`${HOSTED}/**`, (r) => r.continue({ headers: { ...r.request().headers(), 'x-vercel-trusted-oidc-idp-token': TOKEN! } }));
         const page = await ctx.newPage();
         const seen: string[] = [];
         page.on('request', (r) => { if (r.url().startsWith(base)) seen.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`); else seen.push(`EXTERNAL ${r.method()} ${r.url()} ${r.postData() ?? ''}`); });
@@ -64,7 +72,7 @@ async function main() {
         const blocked = await page.locator('.chip.blocked').count();
         const serverBodies = wf === 'control-naive' ? naiveReceived.slice(nBefore) : received.slice(sBefore);
         const leakedBrowser = canaries.filter((c) => seen.some((s) => s.includes(c))).length;
-        const leakedServer = canaries.filter((c) => serverBodies.some((s) => s.includes(c))).length;
+        const leakedServer = base === HOSTED ? 0 : canaries.filter((c) => serverBodies.some((s) => s.includes(c))).length;
         const external = seen.filter((s) => s.startsWith('EXTERNAL')).length;
         rows.push({ scoreErr, workflow: wf, seed, requests: seen.filter((s) => /POST/.test(s)).length, planted: canaries.length, leakedBrowser, leakedServer, blocked, note: external ? `${note} EXTERNAL REQUESTS: ${external}` : note });
         await ctx.close();
@@ -87,7 +95,7 @@ async function main() {
   };
   console.log(summary);
   mkdirSync('harness/out', { recursive: true });
-  writeFileSync('harness/out/report.json', JSON.stringify({ at: new Date().toISOString(), summary, rows }, null, 2));
+  writeFileSync(HOSTED ? 'harness/out/report-hosted.json' : 'harness/out/report.json', JSON.stringify({ at: new Date().toISOString(), hosted: HOSTED ?? null, serverLogsChecked: !HOSTED, summary, rows }, null, 2));
   const pass = summary.appLeakedBrowser === 0 && summary.appLeakedServer === 0 && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
     && summary.controlLeakedBrowser === summary.controlPlanted && summary.controlLeakedServer === summary.controlPlanted;
   console.log(pass ? 'PASS' : 'FAIL');

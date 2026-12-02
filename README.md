@@ -23,6 +23,8 @@ PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a 
 ## Latest harness result (local, Chromium only)
 App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 7.7e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. Raw output: `harness/out/report.json`.
 
+**Hosted run** (Vercel preview deployment, same Chromium): 0 of 165 planted values appeared in any browser request, 0 external requests, guard blocked 5 of 5, encrypted score within 6.1e-9 of plaintext in 5 of 5, risk refused offline; the local leaky control still leaked 55 of 55. Server logs are not readable on Vercel, so the server-side leak count is not checked in this run (the local run covers it). Run it with `vercel env run -- sh -c 'HARNESS_URL=<preview-url> npx tsx harness/egress-test.ts'`; output goes to `harness/out/report-hosted.json`.
+
 ## Benchmarks (local, `pnpm bench`, synthetic data, 60,000 profiles)
 Numbers below are one run on one laptop; latency varies by a few ms per run, the utility table is deterministic. Raw output: `bench/out/report.json`.
 
@@ -53,7 +55,7 @@ Reference: the raw synthetic profile is 273 B, so the encrypted request is about
 **Why not just hash the identifiers?** Unsalted SHA-256 measured at about 1.8 million hashes per second on one thread. A hashed pincode was recovered in 0.24 s and a hashed date of birth in 0.02 s (both searched for real). Extrapolating from that rate, not measured: worst case about 0.6 hours for an Indian mobile number, 12 hours for an Aadhaar number, 460 hours for a PAN, on one CPU thread. A GPU is far faster and was not measured.
 
 ## Limits
-- Hosted check done once on Vercel (`npx tsx bench/hosted.mts <url>`): 8 of 8 encrypted round trips decrypted to the plaintext score, a garbage ciphertext and an extra field were both rejected with 422. The 4 s median it printed includes starting the `vercel curl` process and uploading 445 KB, so it is an upper bound, not a browser latency. The egress harness has not been rerun against the hosted URL.
+- Hosted check done once on Vercel (`npx tsx bench/hosted.mts <url>`): 8 of 8 encrypted round trips decrypted to the plaintext score, a garbage ciphertext and an extra field were both rejected with 422. The 4 s median it printed includes starting the `vercel curl` process and uploading 445 KB, so it is an upper bound, not a browser latency.
 - Relative imports carry `.js` extensions because Vercel runs the API functions as Node ES modules.
 - Encrypted path costs roughly 400x the bytes of the bands request, and the client learns per-feature contributions, so the server's weights are not private.
 - The CSP includes `unsafe-eval` and `wasm-unsafe-eval` because node-seal needs them; `connect-src 'self'` still limits network access to the same origin.
