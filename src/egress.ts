@@ -4,7 +4,7 @@ export interface EgressRecord {
   at: number;
   endpoint: string;
   body: string;
-  verdict: 'sent' | 'blocked';
+  verdict: 'sent' | 'blocked' | 'no-response'; // no-response: fetch failed, the body may or may not have arrived
   errors: string[];
   status?: number;
 }
@@ -26,8 +26,9 @@ export const net = { online: true };
  * Every payload is validated against the contract first; a violation never reaches fetch.
  */
 export async function send<T>(endpoint: string, payload: unknown): Promise<T> {
-  const body = JSON.stringify(payload);
-  const v = validateOutbound(endpoint, payload);
+  // Validate the exact bytes that will be sent (a toJSON or getter cannot make them differ from what was checked).
+  const body = JSON.stringify(payload) ?? '';
+  const v = body ? validateOutbound(endpoint, JSON.parse(body)) : { ok: false, errors: ['payload is not serialisable'] };
   if (!v.ok) {
     record({ at: Date.now(), endpoint, body, verdict: 'blocked', errors: v.errors });
     throw new EgressBlocked(v.errors);
@@ -36,7 +37,10 @@ export async function send<T>(endpoint: string, payload: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
-  } catch { throw new Offline(); }
+  } catch {
+    record({ at: Date.now(), endpoint, body, verdict: 'no-response', errors: ['no response from the server'] });
+    throw new Offline();
+  }
   record({ at: Date.now(), endpoint, body, verdict: 'sent', errors: [], status: res.status });
   if (!res.ok) throw new Error(`server ${res.status}`);
   return (await res.json()) as T;

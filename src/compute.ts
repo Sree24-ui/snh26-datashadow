@@ -18,7 +18,7 @@ export function incomeBand(income: number): DerivedRequest['incomeBand'] {
   return pick(BANDS.incomeBand, idx(income, EDGES.income));
 }
 /** Completed years of age. */
-const ageYears = (dob: string, now: Date) => {
+export const ageYears = (dob: string, now: Date) => {
   const b = new Date(dob);
   let a = now.getUTCFullYear() - b.getUTCFullYear();
   if (now.getUTCMonth() < b.getUTCMonth() || (now.getUTCMonth() === b.getUTCMonth() && now.getUTCDate() < b.getUTCDate())) a--;

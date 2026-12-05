@@ -17,6 +17,7 @@ const sensitiveKeys = PROFILE_FIELDS.filter((f) => f.sensitive).map((f) => f.key
 
 interface Row { scoreErr?: number; workflow: string; seed: number; requests: number; planted: number; leakedBrowser: number; leakedServer: number; blocked: number; note: string }
 const rows: Row[] = [];
+const uiChecks: Record<string, boolean> = {};
 
 async function fill(page: Page, p: Record<string, string>) {
   for (const [k, v] of Object.entries(p)) await page.fill(`#f-${k}`, v);
@@ -78,6 +79,34 @@ async function main() {
         await ctx.close();
       }
     }
+    // ---- UI behaviour checks (regressions from the Dec 2026 audit); local server only ----
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const posts: string[] = [];
+    page.on('request', (r) => { if (r.method() === 'POST') posts.push(new URL(r.url()).pathname); });
+    const p = syntheticProfile(66) as Record<string, string>;
+    const check = (name: string, ok: boolean) => { uiChecks[name] = ok; };
+    await page.goto(localBase); await fill(page, p);
+    await page.evaluate(() => { const f = document.querySelector('form')!; f.requestSubmit(); f.requestSubmit(); }); // two submits in one task: the race
+    await page.waitForSelector('#result .result'); await page.waitForSelector('[data-score]');
+    check('double submit sends one bands request', posts.filter((x) => x === '/api/derived').length === 1);
+    if (!uiChecks['double submit sends one bands request']) console.log('posts seen:', posts);
+    await page.route('**/api/derived', (r) => r.fulfill({ status: 500, body: '{}' }));
+    await page.click('#run'); await page.waitForFunction(() => !(document.querySelector('#run') as HTMLButtonElement).disabled);
+    check('server error falls back to a provisional result and re-enables the button', (await page.textContent('#result h3')) === 'Provisional result');
+    await page.unroute('**/api/derived');
+    await page.fill('#f-tenureMonths', '7.5'); await page.click('#run');
+    check('invalid input marks the field, focuses it and clears the old result',
+      (await page.getAttribute('#f-tenureMonths', 'aria-invalid')) === 'true' && (await page.evaluate(() => document.activeElement?.id)) === 'f-tenureMonths' && (await page.locator('#result .result').count()) === 0);
+    await page.fill('#f-tenureMonths', p.tenureMonths!); await page.fill('#f-dob', `${new Date().getFullYear() - 10}-01-01`); await page.click('#run');
+    check('a ten-year-old is rejected, not scored as 18-30', (await page.getAttribute('#f-dob', 'aria-invalid')) === 'true');
+    await page.fill('#f-dob', p.dob!);
+    await page.check('#offline'); await page.click('#run'); await page.waitForSelector('#result .result');
+    await page.fill('#f-loanAmount', String(Number(p.loanAmount) * 3)); await page.click('#run'); await page.waitForSelector('#result .result');
+    await page.uncheck('#offline'); await page.waitForFunction(() => document.querySelector('#result h3')?.textContent === 'Result', null, { timeout: 5000 }).catch(() => {});
+    check('after reconnect the result belongs to the profile on screen, and the queue is empty',
+      (await page.textContent('#result h3')) === 'Result' && (await page.evaluate(() => localStorage.getItem('datashadow-outbox'))) === '[]');
+    await ctx.close();
   } finally { await browser.close(); await srv.close(); }
 
   console.table(rows.map(({ note, ...r }) => r));
@@ -92,11 +121,12 @@ async function main() {
     encryptedScoreMaxAbsErr: errs.length ? Math.max(...errs) : null, encryptedRuns: errs.length,
     offlineRiskDenied: rows.filter((r) => r.note.includes('RISK-NOT-DENIED-OFFLINE')).length === 0,
     guardBlocked: rows.filter((r) => r.workflow === 'guard-attempt').every((r) => r.blocked > 0),
+    uiChecks,
   };
   console.log(summary);
   mkdirSync('harness/out', { recursive: true });
   writeFileSync(HOSTED ? 'harness/out/report-hosted.json' : 'harness/out/report.json', JSON.stringify({ at: new Date().toISOString(), hosted: HOSTED ?? null, serverLogsChecked: !HOSTED, summary, rows }, null, 2));
-  const pass = summary.appLeakedBrowser === 0 && summary.appLeakedServer === 0 && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
+  const pass = Object.values(uiChecks).length === 5 && Object.values(uiChecks).every(Boolean) && summary.appLeakedBrowser === 0 && summary.appLeakedServer === 0 && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
     && summary.controlLeakedBrowser === summary.controlPlanted && summary.controlLeakedServer === summary.controlPlanted;
   console.log(pass ? 'PASS' : 'FAIL');
   process.exit(pass ? 0 : 1);

@@ -21,7 +21,7 @@ h2 { margin: 0 0 16px; font: 500 20px/1.3 var(--sans); }
 h2 small { font: 400 13px var(--sans); color: var(--subtle); margin-left: 8px; }
 
 .switch { display: inline-flex; gap: 10px; align-items: center; min-height: 32px; cursor: pointer; color: var(--muted); }
-.switch input { appearance: none; width: 44px; height: 24px; border-radius: 12px; background: #bdbdbd; position: relative; cursor: pointer; margin: 0; transition: background .15s; }
+.switch input { appearance: none; width: 44px; height: 24px; border-radius: 12px; background: var(--input-border); position: relative; cursor: pointer; margin: 0; transition: background .15s; }
 .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s cubic-bezier(.16,1,.3,1); }
 .switch input:checked { background: var(--warn); } .switch input:checked::after { transform: translateX(20px); }
 
@@ -43,6 +43,9 @@ input[aria-invalid=true] { border-color: var(--fail); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .error { margin: 12px 0 0; color: var(--fail); font-size: 14px; }
 .empty { color: var(--muted); margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.status { margin: 0; font: 400 13px/1.5 var(--mono); color: var(--muted); } .status:empty { display: none; }
+[aria-busy=true] { opacity: .6; transition: opacity .15s; }
 
 .row { padding: 12px 0; border-top: 1px solid var(--hairline); display: grid; gap: 4px; }
 .row:first-child { border-top: 0; padding-top: 0; }
@@ -69,7 +72,7 @@ input[aria-invalid=true] { border-color: var(--fail); }
 .limits { max-width: 960px; margin: 8px auto 48px; padding: 0 32px; color: var(--muted); }
 .limits h2 { font-size: 15px; color: var(--text); } .limits p { margin: 0; max-width: 72ch; }
 
-@media (max-width: 1000px) { .grid { grid-template-columns: 1fr; padding: 16px; } .bar { padding: 16px; } .limits { padding: 0 16px; } }
+@media (max-width: 1100px) { .grid { grid-template-columns: 1fr; padding: 16px; } .bar { padding: 16px; } .limits { padding: 0 16px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @keyframes land { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .log li:first-child { animation: land .25s cubic-bezier(.16,1,.3,1); }

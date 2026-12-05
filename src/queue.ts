@@ -5,6 +5,6 @@ const KEY = 'datashadow-outbox';
 export const outbox = {
   all: (): DerivedRequest[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') as DerivedRequest[]; } catch { return []; } },
   push(r: DerivedRequest) { localStorage.setItem(KEY, JSON.stringify([...this.all(), r])); },
-  clear() { localStorage.removeItem(KEY); },
-  set(rs: DerivedRequest[]) { localStorage.setItem(KEY, JSON.stringify(rs)); },
+  /** Re-reads storage, so an entry pushed while a send was in flight is never overwritten. */
+  shift() { localStorage.setItem(KEY, JSON.stringify(this.all().slice(1))); },
 };
