@@ -127,7 +127,7 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 
 ## 7. CI / quality gates
 
-`.github/workflows/ci.yml` (written and syntax-checked locally; it has **not run on GitHub yet**, because nothing has been pushed):
+`.github/workflows/ci.yml`. Its first run on GitHub (5 Dec) failed before any job started: two `${{ }}` expressions sat inside inline `{ }` YAML mappings, which is invalid YAML. The earlier note here said "syntax-checked locally"; it had not been parsed. Fixed in block style and now checked with a YAML parser. Jobs:
 - `check`, every push and PR: frozen-lockfile install, strict `tsc` + build, all tests, `pnpm audit --audit-level high`.
 - `egress`, every push and PR: Playwright Chromium, build, harness. Fails unless 0 leaks, the control leaks everything, and all UI checks pass. Uploads the report.
 - `deep`, weekly or manual: 3 seeds × 10,000 fuzz cases, plus the benchmark (artefacts uploaded).
