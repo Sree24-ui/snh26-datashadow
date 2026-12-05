@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T15:06:33.971Z",
+  "generated": "2026-12-05T06:58:02.198Z",
   "utility": {
     "n": 60000,
     "labelBalance": {
@@ -81,9 +81,9 @@
         "medianGroupSize": 7
       },
       {
-        "binsPerFeature": "exact",
-        "tableAgreement": 1,
-        "modelAgreement": 1,
+        "binsPerFeature": "exact (encrypted path: see latency.encrypted.labelAgreement, measured)",
+        "tableAgreement": null,
+        "modelAgreement": null,
         "unseenCellShare": 0,
         "uniqueShare": 1,
         "medianGroupSize": 1
@@ -91,56 +91,152 @@
     ]
   },
   "latency": {
-    "note": "localhost, node runtime: compute + serialisation only. Add your real network RTT; browser WASM will differ.",
+    "note": "localhost, node runtime: compute + serialisation only. Add your real network RTT; browser WASM will differ. Times in ms; every post-warm-up sample is kept.",
     "derived": {
-      "runs": 300,
-      "p50Ms": 0.3,
-      "p95Ms": 0.4,
+      "roundTrip": {
+        "n": 1000,
+        "min": 0.1,
+        "p50": 0.16,
+        "p90": 0.27,
+        "p95": 0.32,
+        "p99": 0.42,
+        "max": 2.51,
+        "mean": 0.19,
+        "sd": 0.16
+      },
+      "warmup": 20,
       "requestBytes": 92,
       "responseBytes": 57
     },
     "encrypted": {
-      "runs": 30,
-      "keygenFirstUseMs": 282.1,
-      "encryptP50Ms": 7.1,
-      "roundTripP50Ms": 10.9,
-      "roundTripP95Ms": 92.3,
-      "decryptP50Ms": 3.1,
-      "totalP50Ms": 20.7,
-      "totalP95Ms": 275.9,
-      "requestBytes": 445576,
-      "responseBytes": 313827,
-      "requestGzipBytes": 336409,
-      "responseGzipBytes": 236888,
-      "maxAbsScoreErr": 1.0903605907053304e-8
+      "coldStart": {
+        "sealInitMs": 172.45,
+        "keygenMs": 5.99
+      },
+      "warmup": 20,
+      "encrypt": {
+        "n": 200,
+        "min": 4.18,
+        "p50": 4.26,
+        "p90": 4.48,
+        "p95": 4.54,
+        "p99": 4.77,
+        "max": 5.99,
+        "mean": 4.31,
+        "sd": 0.19
+      },
+      "roundTrip": {
+        "n": 200,
+        "min": 5.57,
+        "p50": 5.87,
+        "p90": 7.16,
+        "p95": 7.44,
+        "p99": 8.78,
+        "max": 11.95,
+        "mean": 6.24,
+        "sd": 0.84
+      },
+      "decrypt": {
+        "n": 200,
+        "min": 1.28,
+        "p50": 1.33,
+        "p90": 1.42,
+        "p95": 1.44,
+        "p99": 1.54,
+        "max": 2.6,
+        "mean": 1.36,
+        "sd": 0.1
+      },
+      "total": {
+        "n": 200,
+        "min": 11.05,
+        "p50": 11.52,
+        "p90": 12.92,
+        "p95": 13.23,
+        "p99": 14.76,
+        "max": 17.68,
+        "mean": 11.91,
+        "sd": 0.92
+      },
+      "requestBytes": 313821,
+      "responseBytes": 174979,
+      "requestGzipBytes": 236893,
+      "responseGzipBytes": 132362,
+      "bytesRatioVsBands": 3411,
+      "maxAbsScoreErr": 1.1166169100462753e-8,
+      "labelAgreement": 1
     },
+    "concurrency": [
+      {
+        "inFlight": 1,
+        "wallMs": 8.23,
+        "perRequest": {
+          "n": 1,
+          "min": 8.11,
+          "p50": 8.11,
+          "p90": 8.11,
+          "p95": 8.11,
+          "max": 8.11,
+          "mean": 8.11,
+          "sd": 0
+        }
+      },
+      {
+        "inFlight": 4,
+        "wallMs": 27.28,
+        "perRequest": {
+          "n": 4,
+          "min": 8.15,
+          "p50": 15.26,
+          "p90": 26.57,
+          "p95": 26.57,
+          "max": 26.57,
+          "mean": 17.68,
+          "sd": 7.85
+        }
+      },
+      {
+        "inFlight": 16,
+        "wallMs": 104.6,
+        "perRequest": {
+          "n": 16,
+          "min": 26.58,
+          "p50": 55.36,
+          "p90": 103.31,
+          "p95": 103.66,
+          "max": 103.66,
+          "mean": 59.63,
+          "sd": 27.95
+        }
+      }
+    ],
     "rawProfileBytesForReference": 273
   },
   "hashing": {
     "note": "unsalted SHA-256, single thread, this machine. Extrapolated rows are space/rate, not measured searches.",
-    "measuredHashesPerSec": 1610705,
+    "measuredHashesPerSec": 1701661,
     "recovered": {
       "pincode": {
         "candidates": 900000,
-        "seconds": 0.233
+        "seconds": 0.225
       },
       "dob": {
         "candidates": 22280,
-        "seconds": 0.015
+        "seconds": 0.014
       }
     },
     "extrapolated": {
       "Indian mobile (6-9 + 9 digits)": {
         "space": 4000000000,
-        "worstCaseHours": 0.69
+        "worstCaseHours": 0.65
       },
       "Aadhaar (first digit 2-9, check digit derived)": {
         "space": 80000000000,
-        "worstCaseHours": 13.8
+        "worstCaseHours": 13.06
       },
       "PAN (AAAAA9999A)": {
         "space": 3089157760000,
-        "worstCaseHours": 532.75
+        "worstCaseHours": 504.27
       }
     }
   }

@@ -15,7 +15,7 @@ const TOKEN = process.env.VERCEL_OIDC_TOKEN; // lets the browser through Vercel 
 const SEEDS = [11, 22, 33, 44, 55];
 const sensitiveKeys = PROFILE_FIELDS.filter((f) => f.sensitive).map((f) => f.key);
 
-interface Row { scoreErr?: number; workflow: string; seed: number; requests: number; planted: number; leakedBrowser: number; leakedServer: number; blocked: number; note: string }
+interface Row { scoreErr?: number; workflow: string; seed: number; requests: number; planted: number; leakedBrowser: number; leakedServer: number | null; blocked: number; note: string }
 const rows: Row[] = [];
 const uiChecks: Record<string, boolean> = {};
 
@@ -73,7 +73,7 @@ async function main() {
         const blocked = await page.locator('.chip.blocked').count();
         const serverBodies = wf === 'control-naive' ? naiveReceived.slice(nBefore) : received.slice(sBefore);
         const leakedBrowser = canaries.filter((c) => seen.some((s) => s.includes(c))).length;
-        const leakedServer = base === HOSTED ? 0 : canaries.filter((c) => serverBodies.some((s) => s.includes(c))).length;
+        const leakedServer = base === HOSTED ? null : canaries.filter((c) => serverBodies.some((s) => s.includes(c))).length;
         const external = seen.filter((s) => s.startsWith('EXTERNAL')).length;
         rows.push({ scoreErr, workflow: wf, seed, requests: seen.filter((s) => /POST/.test(s)).length, planted: canaries.length, leakedBrowser, leakedServer, blocked, note: external ? `${note} EXTERNAL REQUESTS: ${external}` : note });
         await ctx.close();
@@ -113,9 +113,10 @@ async function main() {
   const errs = rows.flatMap((r) => (r.scoreErr === undefined ? [] : [r.scoreErr]));
   const app = rows.filter((r) => r.workflow !== 'control-naive');
   const ctl = rows.filter((r) => r.workflow === 'control-naive');
-  const sum = (rs: Row[], k: 'planted' | 'leakedBrowser' | 'leakedServer') => rs.reduce((a, r) => a + r[k], 0);
+  const sum = (rs: Row[], k: 'planted' | 'leakedBrowser' | 'leakedServer') => rs.reduce((a, r) => a + (r[k] ?? 0), 0);
+  const notMeasured = (rs: Row[]) => rs.some((r) => r.leakedServer === null); // hosted: server logs are not readable
   const summary = {
-    appWorkflows: app.length, appCanariesPlanted: sum(app, 'planted'), appLeakedBrowser: sum(app, 'leakedBrowser'), appLeakedServer: sum(app, 'leakedServer'),
+    appWorkflows: app.length, appCanariesPlanted: sum(app, 'planted'), appLeakedBrowser: sum(app, 'leakedBrowser'), appLeakedServer: notMeasured(app) ? 'not measured (hosted)' : sum(app, 'leakedServer'),
     controlRuns: ctl.length, controlPlanted: sum(ctl, 'planted'), controlLeakedBrowser: sum(ctl, 'leakedBrowser'), controlLeakedServer: sum(ctl, 'leakedServer'),
     external: rows.filter((r) => r.note.includes('EXTERNAL')).length,
     encryptedScoreMaxAbsErr: errs.length ? Math.max(...errs) : null, encryptedRuns: errs.length,
@@ -126,7 +127,7 @@ async function main() {
   console.log(summary);
   mkdirSync('harness/out', { recursive: true });
   writeFileSync(HOSTED ? 'harness/out/report-hosted.json' : 'harness/out/report.json', JSON.stringify({ at: new Date().toISOString(), hosted: HOSTED ?? null, serverLogsChecked: !HOSTED, summary, rows }, null, 2));
-  const pass = Object.values(uiChecks).length === 5 && Object.values(uiChecks).every(Boolean) && summary.appLeakedBrowser === 0 && summary.appLeakedServer === 0 && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
+  const pass = Object.values(uiChecks).length === 5 && Object.values(uiChecks).every(Boolean) && summary.appLeakedBrowser === 0 && (summary.appLeakedServer === 0 || notMeasured(app)) && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
     && summary.controlLeakedBrowser === summary.controlPlanted && summary.controlLeakedServer === summary.controlPlanted;
   console.log(pass ? 'PASS' : 'FAIL');
   process.exit(pass ? 0 : 1);

@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { start } from '../server/dev';
-import { createSession } from '../src/he';
+import { createSession, getHE } from '../src/he';
 import { derive, features, type Profile } from '../src/compute';
 import { riskLabel, riskPlain } from '../src/scoring';
 import { syntheticProfile } from '../src/synthetic';
@@ -17,7 +17,13 @@ const toProfile = (seed: number): Profile => {
   return { dob: s.dob, monthlyIncome: +s.monthlyIncome, monthlyDebt: +s.monthlyDebt, loanAmount: +s.loanAmount, tenureMonths: +s.tenureMonths };
 };
 const pct = (a: number[], p: number) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)]!; };
-const ms = (n: number) => Math.round(n * 10) / 10;
+const ms = (n: number) => Math.round(n * 100) / 100;
+/** Full distribution, not one percentile. p99 only when n >= 100 (with fewer samples it is just the max). */
+const stats = (a: number[]) => {
+  const mean = a.reduce((x, y) => x + y, 0) / a.length;
+  const sd = Math.sqrt(a.reduce((x, y) => x + (y - mean) ** 2, 0) / Math.max(1, a.length - 1));
+  return { n: a.length, min: ms(Math.min(...a)), p50: ms(pct(a, 50)), p90: ms(pct(a, 90)), p95: ms(pct(a, 95)), ...(a.length >= 100 ? { p99: ms(pct(a, 99)) } : {}), max: ms(Math.max(...a)), mean: ms(mean), sd: ms(sd) };
+};
 
 // ---------- 1. utility vs granularity ----------
 // Ground truth = the exact linear risk label (what the encrypted path computes from raw values).
@@ -76,7 +82,7 @@ function utility(n: number) {
   });
   // the bands the app really sends (tenure goes out exact)
   const shipped = score(Array.from({ length: n }, (_, i) => Object.values(derive(toProfile(i + 1), NOW)).join(',')), 'shipped (4 bands x4, exact tenure)');
-  const exactRow = { binsPerFeature: 'exact', tableAgreement: 1, modelAgreement: 1, unseenCellShare: 0, uniqueShare: 1, medianGroupSize: 1 };
+  const exactRow = { binsPerFeature: 'exact (encrypted path: see latency.encrypted.labelAgreement, measured)', tableAgreement: null, modelAgreement: null, unseenCellShare: 0, uniqueShare: 1, medianGroupSize: 1 };
   assert.ok(Object.values(balance).filter((v) => v > 0.02).length >= 2, 'degenerate label balance makes agreement meaningless');
   assert.ok(Math.abs(rows[0]!.tableAgreement - Math.max(...Object.values(balance))) < 0.02, 'k=1 must equal the majority-class baseline');
   return { n, labelBalance: balance, majorityBaseline: Math.max(...Object.values(balance)), rows: [...rows, shipped, exactRow] };
@@ -95,7 +101,7 @@ async function latency() {
   };
   try {
     // derived path
-    const dBodies = Array.from({ length: 300 }, (_, i) => JSON.stringify(derive(toProfile(i + 1), NOW)));
+    const dBodies = Array.from({ length: 1000 }, (_, i) => JSON.stringify(derive(toProfile(i + 1), NOW)));
     for (let i = 0; i < 20; i++) await post('/api/derived', dBodies[i]!);
     const dRuns = [];
     for (const b of dBodies) dRuns.push(await post('/api/derived', b));
@@ -103,10 +109,14 @@ async function latency() {
 
     // encrypted path
     let t = performance.now();
+    await getHE();
+    const sealInitMs = performance.now() - t; // cold: compile + instantiate the SEAL WASM module, build the context
+    t = performance.now();
     const sess = await createSession();
-    const keygenMs = performance.now() - t; // includes first-time SEAL wasm init
-    const eRuns: { enc: number; rtt: number; dec: number; reqB: number; respB: number; reqGz: number; respGz: number; err: number }[] = [];
-    for (let i = 0; i < 33; i++) {
+    const keygenMs = performance.now() - t; // key pair on an already-initialised module
+    const eRuns: { enc: number; rtt: number; dec: number; reqB: number; respB: number; reqGz: number; respGz: number; err: number; sameLabel: number }[] = [];
+    const WARMUP = 20, N_ENC = 200;
+    for (let i = 0; i < WARMUP + N_ENC; i++) {
       const x = features(toProfile(i + 1), NOW);
       t = performance.now();
       const req = JSON.stringify(sess.encrypt(x));
@@ -115,22 +125,35 @@ async function latency() {
       t = performance.now();
       const { score } = sess.decrypt(JSON.parse(r.text));
       const dec = performance.now() - t;
-      if (i < 3) continue; // warm-up
-      eRuns.push({ enc, rtt: r.ms, dec, reqB: Buffer.byteLength(req), respB: Buffer.byteLength(r.text), reqGz: gzipSync(req).length, respGz: gzipSync(r.text).length, err: Math.abs(score - riskPlain(x)) });
+      if (i < WARMUP) continue; // warm-up: JIT and WASM tier-up; every later sample is kept (no outlier trimming)
+      eRuns.push({ enc, rtt: r.ms, dec, reqB: Buffer.byteLength(req), respB: Buffer.byteLength(r.text), reqGz: gzipSync(req).length, respGz: gzipSync(r.text).length, err: Math.abs(score - riskPlain(x)), sameLabel: riskLabel(score) === riskLabel(riskPlain(x)) ? 1 : 0 });
     }
     const col = (k: keyof (typeof eRuns)[number]) => eRuns.map((r) => r[k]);
     const tot = eRuns.map((r) => r.enc + r.rtt + r.dec);
     const rawBytes = Buffer.byteLength(JSON.stringify(syntheticProfile(1)));
+
+    // Concurrency: K encrypted requests in flight at once against one server process. Node runs the SEAL work on one
+    // thread, so this shows queueing (wall time grows ~linearly with K), not parallel speed-up.
+    const concurrency = [];
+    const body = JSON.stringify(sess.encrypt(features(toProfile(1), NOW)));
+    for (const k of [1, 4, 16]) {
+      const t0 = performance.now();
+      const lat = await Promise.all(Array.from({ length: k }, () => post('/api/encrypted', body).then((r) => r.ms)));
+      concurrency.push({ inFlight: k, wallMs: ms(performance.now() - t0), perRequest: stats(lat) });
+    }
+
     const out = {
-      note: 'localhost, node runtime: compute + serialisation only. Add your real network RTT; browser WASM will differ.',
-      derived: { runs: dMs.length, p50Ms: ms(pct(dMs, 50)), p95Ms: ms(pct(dMs, 95)), requestBytes: Buffer.byteLength(dBodies[0]!), responseBytes: Buffer.byteLength(dRuns[0]!.text) },
+      note: 'localhost, node runtime: compute + serialisation only. Add your real network RTT; browser WASM will differ. Times in ms; every post-warm-up sample is kept.',
+      derived: { roundTrip: stats(dMs), warmup: 20, requestBytes: Buffer.byteLength(dBodies[0]!), responseBytes: Buffer.byteLength(dRuns[0]!.text) },
       encrypted: {
-        runs: eRuns.length, keygenFirstUseMs: ms(keygenMs),
-        encryptP50Ms: ms(pct(col('enc'), 50)), roundTripP50Ms: ms(pct(col('rtt'), 50)), roundTripP95Ms: ms(pct(col('rtt'), 95)), decryptP50Ms: ms(pct(col('dec'), 50)),
-        totalP50Ms: ms(pct(tot, 50)), totalP95Ms: ms(pct(tot, 95)),
+        coldStart: { sealInitMs: ms(sealInitMs), keygenMs: ms(keygenMs) }, warmup: WARMUP,
+        encrypt: stats(col('enc')), roundTrip: stats(col('rtt')), decrypt: stats(col('dec')), total: stats(tot),
         requestBytes: col('reqB')[0], responseBytes: col('respB')[0], requestGzipBytes: col('reqGz')[0], responseGzipBytes: col('respGz')[0],
+        bytesRatioVsBands: Math.round(col('reqB')[0]! / Buffer.byteLength(dBodies[0]!)),
         maxAbsScoreErr: Math.max(...col('err')),
+        labelAgreement: col('sameLabel').reduce((a, b) => a + b, 0) / eRuns.length, // decrypted label == plaintext label, measured
       },
+      concurrency,
       rawProfileBytesForReference: rawBytes,
     };
     assert.ok(out.encrypted.maxAbsScoreErr < 1e-4, 'encrypted score drifted from plaintext');
@@ -176,6 +199,7 @@ writeFileSync('bench/out/report.json', JSON.stringify(report, null, 2));
 console.log('label balance', utilityR.labelBalance);
 console.table(utilityR.rows);
 console.log('derived', latencyR.derived);
-console.log('encrypted', latencyR.encrypted);
+console.log('encrypted', JSON.stringify(latencyR.encrypted, null, 1));
+console.log('concurrency', JSON.stringify(latencyR.concurrency));
 console.log('hashing', JSON.stringify(hashR, null, 1));
 console.log('PASS (assertions held); report -> bench/out/report.json');
