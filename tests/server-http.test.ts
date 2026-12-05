@@ -43,3 +43,14 @@ describe('server trust boundary (regressions from the Dec 2026 audit)', () => {
     expect((await raw('GET', '/../package.json')).status).toBe(404);
   });
 });
+
+describe('response headers', () => {
+  it('the dev server sends the production security headers from vercel.json', async () => {
+    const res = await new Promise<import('node:http').IncomingMessage>((ok) => request({ host: '127.0.0.1', port: srv.port, path: '/nope' }, ok).end());
+    expect(res.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(res.headers['content-security-policy']).toContain("connect-src 'self'");
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['strict-transport-security']).toMatch(/max-age=\d+/);
+    res.resume();
+  });
+});

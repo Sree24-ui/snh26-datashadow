@@ -18,25 +18,43 @@ async function init() {
 let lib: ReturnType<typeof init> | null = null;
 // A failed init (e.g. WASM refused) is not cached, so the next call retries instead of failing forever.
 /**
- * Server: after a refused load, check the instance still works on a known-good ciphertext (~10 ms) and start a
+ * Server: after a refused load, check the instance still computes a known product correctly (~10 ms) and start a
  * fresh WASM module only if it does not. Fuzzing showed a malformed ciphertext can corrupt SEAL's heap so that every
  * later request fails; resetting only on a failed check (or every RESET_EVERY refusals, to bound the leak) means
  * an attacker cannot force a re-init per request.
  */
-let canary: Promise<string> | null = null;
+type Canary = { ct: string; check: (out: string) => boolean };
+let canary: Promise<Canary> | null = null;
 let refused = 0;
 const RESET_EVERY = 50; // each refused load leaks ~0.5 MB inside SEAL's heap (measured); recycling bounds it to ~25 MB
+const CANARY_X = [0.25, -1.5, 3, 0.125, 1], CANARY_W = [2, 0.5, -1, 4, 0.75]; // expected slots: x[i] * w[i]
 export async function healthCheckHE(): Promise<'ok' | 'reset'> {
-  if (++refused >= RESET_EVERY) { lib = null; canary = null; refused = 0; return 'reset'; }
+  const reset = () => { lib = null; canary = null; refused = 0; return 'reset' as const; }; // old instance dropped whole, GC'd
+  if (++refused >= RESET_EVERY) return reset();
   try {
+    // Fail closed: the instance must compute a known product correctly, not merely not throw. The canary key is the
+    // server's own (generated here, never a user's), so the server can decrypt its own test ciphertext.
     canary ??= getHE().then(({ seal, context, encoder }) => {
       const keygen = seal.KeyGenerator(context), pk = keygen.createPublicKey(), enc = seal.Encryptor(context, pk);
-      const pt = encoder.encode(Float64Array.from([1, 1, 1, 1, 1]), SCALE) as PlainText, ct = enc.encrypt(pt)!;
-      try { return ct.save(); } finally { pt.delete(); ct.delete(); enc.delete(); pk.delete(); keygen.delete(); }
+      const dec = seal.Decryptor(context, keygen.secretKey());
+      const pt = encoder.encode(Float64Array.from(CANARY_X), SCALE) as PlainText, ct = enc.encrypt(pt)!;
+      try {
+        return {
+          ct: ct.save(),
+          check(out: string) {
+            const c = seal.CipherText(), p = seal.PlainText();
+            try {
+              c.load(context, out); dec.decrypt(c, p);
+              const got = encoder.decode(p) as Float64Array;
+              return CANARY_X.every((x, i) => Math.abs(got[i]! - x * CANARY_W[i]!) < 1e-6);
+            } finally { c.delete(); p.delete(); }
+          },
+        };
+      } finally { pt.delete(); ct.delete(); enc.delete(); pk.delete(); }
     });
-    await applyWeights(await canary, [1, 1, 1, 1, 1]);
-    return 'ok';
-  } catch { lib = null; canary = null; refused = 0; return 'reset'; } // the old instance is dropped whole and garbage collected
+    const k = await canary;
+    return k.check(await applyWeights(k.ct, CANARY_W)) ? 'ok' : reset();
+  } catch { return reset(); }
 }
 export const getHE = () => (lib ??= init().catch((e: unknown) => { lib = null; throw e; }));
 

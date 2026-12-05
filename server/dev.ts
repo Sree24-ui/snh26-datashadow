@@ -9,6 +9,8 @@ import { ROUTES, readBody, serveApi } from './http.js';
 const MIME: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
 export const naiveReceived: string[] = [];
 const DIST = resolve('dist');
+// Same response headers as production: read from vercel.json so local runs and the harness test what ships.
+const HEADERS = Object.fromEntries((JSON.parse(readFileSync('vercel.json', 'utf8')) as { headers: { headers: { key: string; value: string }[] }[] }).headers[0]!.headers.map((h) => [h.key, h.value]));
 
 /** Serves dist/, the real API routes, and in HARNESS mode the control app and server logs. */
 async function handle(req: IncomingMessage, res: ServerResponse) {
@@ -27,6 +29,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 
 export function start(port = 4173) {
   const server = createServer((req, res) => {
+    for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v);
     handle(req, res).catch(() => { if (!res.headersSent) res.writeHead(500).end(); else res.destroy(); });
   });
   return new Promise<{ close: () => Promise<void>; port: number }>((ok) =>
