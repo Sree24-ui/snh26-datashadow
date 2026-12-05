@@ -1,0 +1,27 @@
+# Production checks, 2026-12-05, deployment of merge commit 34ea083
+# https://snh26-datashadow-253h9k42j-sreepadkulkarnik-9357s-projects.vercel.app (requests sent with 'vercel curl', which passes Deployment Protection)
+
+## npx tsx bench/hosted.mts <url>
+{
+  requestBytes: 313841,
+  runs: 8,
+  p50Ms: 3434,
+  maxMs: 4227,
+  garbageCtStatus: 422,
+  extraFieldStatus: 422
+}
+HOSTED PASS
+
+## spot checks
+bands body with tenureBand: {"eligibility":"likely","rateLow":9.5,"rateHigh":11} [200]
+old body with tenureMonths: {"error":["field \"tenureMonths\" is not in the contract","field \"tenureBand\" is missing"]} [422]
+50 MB zstd bomb, valid SEAL header (~20 KB body): {"error":["ct does not decompress to a ciphertext of the agreed size"]} [422]
+
+## response headers on /
+HTTP/2 200 
+content-security-policy: default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+cross-origin-opener-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+referrer-policy: no-referrer
+strict-transport-security: max-age=63072000; includeSubDomains
+x-content-type-options: nosniff
