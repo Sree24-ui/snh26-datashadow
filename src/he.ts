@@ -11,12 +11,15 @@ async function init() {
   const seal: Lib = await SEAL();
   const parms = seal.EncryptionParameters(seal.SchemeType.ckks);
   parms.setPolyModulusDegree(8192);
-  parms.setCoeffModulus(seal.CoeffModulus.Create(8192, Int32Array.from([60, 40, 40, 60])));
+  parms.setCoeffModulus(seal.CoeffModulus.Create(8192, Int32Array.from([60, 40, 60])));
   const context = seal.Context(parms, true, seal.SecurityLevel.tc128);
   return { seal, context, encoder: seal.CKKSEncoder(context), evaluator: seal.Evaluator(context) };
 }
 let lib: ReturnType<typeof init> | null = null;
-export const getHE = () => (lib ??= init());
+// A failed init (e.g. WASM refused) is not cached, so the next call retries instead of failing forever.
+/** Server: drop the instance so the next call starts a fresh WASM module. A refused load can leave SEAL's heap corrupt. */
+export const resetHE = () => { lib = null; };
+export const getHE = () => (lib ??= init().catch((e: unknown) => { lib = null; throw e; }));
 
 /** Browser side. The secret key is created here and never leaves; only ciphertext is sent. */
 export async function createSession() {

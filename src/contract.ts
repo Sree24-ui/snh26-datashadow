@@ -53,7 +53,8 @@ export const MAX_DERIVED_BYTES = 1024; // a real bands body is ~100 bytes
 export const ENDPOINTS = { '/api/derived': Object.keys({ ...BANDS, tenureMonths: 0 }) } as const;
 
 // ---- encrypted path (CKKS via node-seal): only ciphertext leaves, never plaintext figures ----
-export const ENCRYPTED_PARAMS = 'ckks-n8192-q60.40.40.60-s40';
+// One multiply-by-plaintext then one rescale needs exactly one 40-bit level; the last 60-bit prime is SEAL's special prime.
+export const ENCRYPTED_PARAMS = 'ckks-n8192-q60.40.60-s40';
 export const MAX_CT_B64 = 900_000; // a real ciphertext is ~445 KB; anything bigger is rejected
 export type EncryptedRequest = { params: typeof ENCRYPTED_PARAMS; ct: string };
 export type EncryptedResponse = { ct: string; bias: number; thresholds: [number, number] };

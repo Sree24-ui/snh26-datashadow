@@ -48,8 +48,12 @@ export function emi(principal: number, annualPct: number, months: number): numbe
   return r === 0 ? principal / months : (principal * r * (1 + r) ** months) / ((1 + r) ** months - 1);
 }
 
-/** Normalised numeric features for the encrypted linear score. Capped so ciphertext values stay small. */
+/**
+ * Normalised numeric features for the encrypted linear score. Money is not capped below the form's own limit
+ * (₹1e9), so the score really uses the exact figures; the bounds only stop a hostile value from overflowing CKKS.
+ * Largest slot after weighting: 3.0 × 1e4 = 3e4, far inside the ±5e5 the remaining 60-bit prime holds at scale 2^40.
+ */
 export function features(p: Profile, now = new Date()): number[] {
   const cap = (v: number, hi: number) => Math.min(Math.max(v, 0), hi);
-  return [cap(p.monthlyIncome / 1e5, 3), cap(p.monthlyDebt / 1e5, 3), cap(p.loanAmount / 1e6, 5), cap(ageYears(p.dob, now) / 100, 1), cap(p.tenureMonths / 360, 1)];
+  return [cap(p.monthlyIncome / 1e5, 1e4), cap(p.monthlyDebt / 1e5, 1e4), cap(p.loanAmount / 1e6, 1e3), cap(ageYears(p.dob, now) / 100, 1), cap(p.tenureMonths / 360, 1)];
 }
