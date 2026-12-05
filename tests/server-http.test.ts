@@ -14,7 +14,7 @@ const raw = (method: string, path: string, body = '') => new Promise<{ status: n
   });
   r.on('error', fail); r.end(body);
 });
-const good = JSON.stringify({ dtiBand: '<18%', incomeBand: '55-85k', ageBand: '31-39', loanBand: '4-7L', tenureMonths: 60 });
+const good = JSON.stringify({ dtiBand: '<18%', incomeBand: '55-85k', ageBand: '31-39', loanBand: '4-7L', tenureBand: '<=20y' });
 
 describe('server trust boundary (regressions from the Dec 2026 audit)', () => {
   it("a long letter run cannot make validation quadratic (was 10 s for 80 KB)", () => {

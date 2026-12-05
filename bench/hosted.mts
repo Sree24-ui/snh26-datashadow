@@ -29,7 +29,7 @@ for (let i = 0; i < 8; i++) {
   runs.push(r.ms);
 }
 const bad = call('/api/encrypted', JSON.stringify({ params: 'ckks-n8192-q60.40.40.60-s40', ct: 'AAAA'.repeat(500) }));
-const leaky = call('/api/derived', JSON.stringify({ dtiBand: '<18%', incomeBand: '55-85k', ageBand: '31-39', loanBand: '4-7L', tenureMonths: 60, pan: 'ABCDE1234F' }));
+const leaky = call('/api/derived', JSON.stringify({ dtiBand: '<18%', incomeBand: '55-85k', ageBand: '31-39', loanBand: '4-7L', tenureBand: '<=20y', pan: 'ABCDE1234F' }));
 runs.sort((a, b) => a - b);
 console.log({ requestBytes: call.length && JSON.stringify(s.encrypt(x)).length, runs: runs.length, p50Ms: Math.round(runs[3]!), maxMs: Math.round(runs.at(-1)!), garbageCtStatus: bad.status, extraFieldStatus: leaky.status });
 assert.equal(bad.status, 422); assert.equal(leaky.status, 422);

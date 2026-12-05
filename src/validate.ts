@@ -1,4 +1,4 @@
-import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, MAX_DERIVED_BYTES, TENURE_MAX, TENURE_MIN } from './contract.js';
+import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, MAX_DERIVED_BYTES } from './contract.js';
 import { detect } from './classify.js';
 
 export interface Verdict { ok: boolean; errors: string[] }
@@ -17,10 +17,6 @@ export function validateOutbound(endpoint: string, payload: unknown): Verdict {
   for (const k of allowed) if (!(k in obj)) errors.push(`field "${k}" is missing`);
   for (const [k, bands] of Object.entries(BANDS)) {
     if (k in obj && !(bands as readonly unknown[]).includes(obj[k])) errors.push(`"${k}" is not an allowed band value`);
-  }
-  const t = obj.tenureMonths;
-  if ('tenureMonths' in obj && !(Number.isInteger(t) && (t as number) >= TENURE_MIN && (t as number) <= TENURE_MAX)) {
-    errors.push('"tenureMonths" must be an integer in range');
   }
   // Defence in depth: even a contract-shaped body must not contain an identifier pattern.
   // A valid body is ~100 bytes; the size bound keeps the detectors (one is quadratic on long letter runs) cheap.

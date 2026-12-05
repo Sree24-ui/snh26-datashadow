@@ -31,14 +31,14 @@ export function loanBand(amount: number): DerivedRequest['loanBand'] {
   return pick(BANDS.loanBand, idx(amount, EDGES.loan));
 }
 
-/** The minimum representation the server needs: coarse bands + public tenure. */
+/** The minimum representation the server needs: coarse bands only. */
 export function derive(p: Profile, now = new Date()): DerivedRequest {
   return {
     dtiBand: dtiBand(p.monthlyIncome, p.monthlyDebt),
     incomeBand: incomeBand(p.monthlyIncome),
     ageBand: ageBand(p.dob, now),
     loanBand: loanBand(p.loanAmount),
-    tenureMonths: p.tenureMonths,
+    tenureBand: p.tenureMonths > 240 ? '>20y' : '<=20y',
   };
 }
 

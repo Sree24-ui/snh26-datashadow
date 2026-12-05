@@ -2,7 +2,7 @@
 // Defaults keep `pnpm test` fast; CI's scheduled job runs them deep. A failure message always names the seed.
 import { describe, expect, it } from 'vitest';
 import { zstdCompressSync } from 'node:zlib';
-import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, PROFILE_FIELDS, TENURE_MAX, TENURE_MIN } from '../src/contract';
+import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, PROFILE_FIELDS } from '../src/contract';
 import { detect } from '../src/classify';
 import { derive, features, type Profile } from '../src/compute';
 import { createSession } from '../src/he';
@@ -50,7 +50,7 @@ function obj(r: () => number, depth = 0): Record<string, unknown> {
   return o;
 }
 const validBody = (r: () => number) => ({
-  dtiBand: pick(r, BANDS.dtiBand), incomeBand: pick(r, BANDS.incomeBand), ageBand: pick(r, BANDS.ageBand), loanBand: pick(r, BANDS.loanBand), tenureMonths: int(r, TENURE_MIN, TENURE_MAX),
+  dtiBand: pick(r, BANDS.dtiBand), incomeBand: pick(r, BANDS.incomeBand), ageBand: pick(r, BANDS.ageBand), loanBand: pick(r, BANDS.loanBand), tenureBand: pick(r, BANDS.tenureBand),
 });
 const profile = (r: () => number): Profile => ({
   dob: `${int(r, 1926, 2007)}-${String(int(r, 1, 12)).padStart(2, '0')}-${String(int(r, 1, 28)).padStart(2, '0')}`,
@@ -66,7 +66,6 @@ describe('contract validation (properties)', () => {
       const o = p as Record<string, unknown>;
       expect(Object.keys(o).sort()).toEqual([...ENDPOINTS['/api/derived']].sort());
       for (const [k, bands] of Object.entries(BANDS)) expect(bands).toContain(o[k]);
-      expect(Number.isInteger(o.tenureMonths) && (o.tenureMonths as number) >= TENURE_MIN && (o.tenureMonths as number) <= TENURE_MAX).toBe(true);
     });
   });
   it('every well-formed bands body is accepted (no false refusals)', () => {

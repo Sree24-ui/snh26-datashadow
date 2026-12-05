@@ -80,8 +80,8 @@ function utility(n: number) {
     bins.forEach((b, i) => { if (train(i)) return; tested++; if (riskLabel(riskPlain(b.map((bi, j) => rep(j, bi)))) === exact[i]) ok++; });
     return { ...score(bins.map((b) => b.join(',')), k), modelAgreement: +(ok / tested).toFixed(4) };
   });
-  // the bands the app really sends (tenure goes out exact)
-  const shipped = score(Array.from({ length: n }, (_, i) => Object.values(derive(toProfile(i + 1), NOW)).join(',')), 'shipped (4 bands x4, exact tenure)');
+  // the bands the app really sends (4 bands each, tenure as over/under 20 years)
+  const shipped = score(Array.from({ length: n }, (_, i) => Object.values(derive(toProfile(i + 1), NOW)).join(',')), 'shipped (4 bands x4, tenure over/under 20y)');
   const exactRow = { binsPerFeature: 'exact (encrypted path: see latency.encrypted.labelAgreement, measured)', tableAgreement: null, modelAgreement: null, unseenCellShare: 0, uniqueShare: 1, medianGroupSize: 1 };
   assert.ok(Object.values(balance).filter((v) => v > 0.02).length >= 2, 'degenerate label balance makes agreement meaningless');
   assert.ok(Math.abs(rows[0]!.tableAgreement - Math.max(...Object.values(balance))) < 0.02, 'k=1 must equal the majority-class baseline');

@@ -9,7 +9,7 @@ export function scoreBands(r: DerivedRequest): DerivedResponse {
   const inc = BANDS.incomeBand.indexOf(r.incomeBand);
   const age = BANDS.ageBand.indexOf(r.ageBand);
   const loan = BANDS.loanBand.indexOf(r.loanBand);
-  const risk = dti * 2 + Math.max(0, loan - inc) * 2 + (age === 0 || age === 3 ? 1 : 0) + (r.tenureMonths > 240 ? 1 : 0);
+  const risk = dti * 2 + Math.max(0, loan - inc) * 2 + (age === 0 || age === 3 ? 1 : 0) + (r.tenureBand === '>20y' ? 1 : 0);
   const eligibility = risk <= 2 ? 'likely' : risk <= 5 ? 'review' : 'unlikely';
   const base = 9.5 + risk * 0.75;
   return { eligibility, rateLow: round1(base), rateHigh: round1(base + 1.5) };

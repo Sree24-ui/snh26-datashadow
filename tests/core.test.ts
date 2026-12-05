@@ -56,15 +56,15 @@ describe('derived representation', () => {
 });
 
 describe('contract validation', () => {
-  const good = { dtiBand: '<18%', incomeBand: '55-85k', ageBand: '31-39', loanBand: '4-7L', tenureMonths: 60 };
+  const good = { dtiBand: '<18%', incomeBand: '55-85k', ageBand: '31-39', loanBand: '4-7L', tenureBand: '<=20y' };
   it('accepts the exact shape', () => expect(validateOutbound('/api/derived', good).ok).toBe(true));
   it('rejects extra fields, missing fields, bad bands, bad tenure', () => {
     expect(validateOutbound('/api/derived', { ...good, pan: 'x' }).ok).toBe(false);
-    const { tenureMonths: _t, ...missing } = good;
+    const { tenureBand: _t, ...missing } = good;
     expect(validateOutbound('/api/derived', missing).ok).toBe(false);
     expect(validateOutbound('/api/derived', { ...good, dtiBand: '12%' }).ok).toBe(false);
-    expect(validateOutbound('/api/derived', { ...good, tenureMonths: 7.5 }).ok).toBe(false);
-    expect(validateOutbound('/api/derived', { ...good, tenureMonths: 361 }).ok).toBe(false);
+    expect(validateOutbound('/api/derived', { ...good, tenureBand: 60 }).ok).toBe(false);
+    expect(validateOutbound('/api/derived', { ...good, tenureMonths: 60 }).ok).toBe(false); // exact tenure is no longer in the contract
   });
   it('rejects unknown endpoints and non-objects', () => {
     expect(validateOutbound('/api/profile', good).ok).toBe(false);
@@ -96,9 +96,9 @@ describe('planner', () => {
 });
 
 describe('server', () => {
-  const good = { dtiBand: '<18%', incomeBand: '115k+', ageBand: '31-39', loanBand: '<4L', tenureMonths: 24 };
+  const good = { dtiBand: '<18%', incomeBand: '115k+', ageBand: '31-39', loanBand: '<4L', tenureBand: '<=20y' };
   it('scores a contract body and orders risk sensibly', () => {
-    const best = scoreBands(good as never), worst = scoreBands({ ...good, dtiBand: '33%+', incomeBand: '<55k', loanBand: '11L+', tenureMonths: 300 } as never);
+    const best = scoreBands(good as never), worst = scoreBands({ ...good, dtiBand: '33%+', incomeBand: '<55k', loanBand: '11L+', tenureBand: '>20y' } as never);
     expect(best.eligibility).toBe('likely'); expect(worst.eligibility).toBe('unlikely');
     expect(worst.rateLow).toBeGreaterThan(best.rateLow);
   });
