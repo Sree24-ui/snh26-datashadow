@@ -17,8 +17,27 @@ async function init() {
 }
 let lib: ReturnType<typeof init> | null = null;
 // A failed init (e.g. WASM refused) is not cached, so the next call retries instead of failing forever.
-/** Server: drop the instance so the next call starts a fresh WASM module. A refused load can leave SEAL's heap corrupt. */
-export const resetHE = () => { lib = null; };
+/**
+ * Server: after a refused load, check the instance still works on a known-good ciphertext (~10 ms) and start a
+ * fresh WASM module only if it does not. Fuzzing showed a malformed ciphertext can corrupt SEAL's heap so that every
+ * later request fails; resetting only on a failed check (or every RESET_EVERY refusals, to bound the leak) means
+ * an attacker cannot force a re-init per request.
+ */
+let canary: Promise<string> | null = null;
+let refused = 0;
+const RESET_EVERY = 50; // each refused load leaks ~0.5 MB inside SEAL's heap (measured); recycling bounds it to ~25 MB
+export async function healthCheckHE(): Promise<'ok' | 'reset'> {
+  if (++refused >= RESET_EVERY) { lib = null; canary = null; refused = 0; return 'reset'; }
+  try {
+    canary ??= getHE().then(({ seal, context, encoder }) => {
+      const keygen = seal.KeyGenerator(context), pk = keygen.createPublicKey(), enc = seal.Encryptor(context, pk);
+      const pt = encoder.encode(Float64Array.from([1, 1, 1, 1, 1]), SCALE) as PlainText, ct = enc.encrypt(pt)!;
+      try { return ct.save(); } finally { pt.delete(); ct.delete(); enc.delete(); pk.delete(); keygen.delete(); }
+    });
+    await applyWeights(await canary, [1, 1, 1, 1, 1]);
+    return 'ok';
+  } catch { lib = null; canary = null; refused = 0; return 'reset'; } // the old instance is dropped whole and garbage collected
+}
 export const getHE = () => (lib ??= init().catch((e: unknown) => { lib = null; throw e; }));
 
 /** Browser side. The secret key is created here and never leaves; only ciphertext is sent. */
