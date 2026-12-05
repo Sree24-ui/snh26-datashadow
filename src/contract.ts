@@ -47,6 +47,7 @@ export type DerivedResponse = {
 
 export const TENURE_MIN = 6;
 export const TENURE_MAX = 360;
+export const MAX_DERIVED_BYTES = 1024; // a real bands body is ~100 bytes
 
 /** Endpoint → allow-list of outbound keys. Anything else is rejected on both sides. */
 export const ENDPOINTS = { '/api/derived': Object.keys({ ...BANDS, tenureMonths: 0 }) } as const;

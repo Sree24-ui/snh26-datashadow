@@ -1,4 +1,4 @@
-import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, TENURE_MAX, TENURE_MIN } from './contract.js';
+import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, MAX_DERIVED_BYTES, TENURE_MAX, TENURE_MIN } from './contract.js';
 import { detect } from './classify.js';
 
 export interface Verdict { ok: boolean; errors: string[] }
@@ -23,7 +23,10 @@ export function validateOutbound(endpoint: string, payload: unknown): Verdict {
     errors.push('"tenureMonths" must be an integer in range');
   }
   // Defence in depth: even a contract-shaped body must not contain an identifier pattern.
-  for (const hit of detect(JSON.stringify(payload))) errors.push(`body contains a ${hit.id} pattern`);
+  // A valid body is ~100 bytes; the size bound keeps the detectors (one is quadratic on long letter runs) cheap.
+  const text = JSON.stringify(payload);
+  if (text.length > MAX_DERIVED_BYTES) errors.push(`body is larger than any contract shape (${MAX_DERIVED_BYTES} bytes)`);
+  else for (const hit of detect(text)) errors.push(`body contains a ${hit.id} pattern`);
   return { ok: errors.length === 0, errors };
 }
 
