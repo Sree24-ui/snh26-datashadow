@@ -29,7 +29,10 @@ let refused = 0;
 const RESET_EVERY = 50; // each refused load leaks ~0.5 MB inside SEAL's heap (measured); recycling bounds it to ~25 MB
 const CANARY_X = [0.25, -1.5, 3, 0.125, 1], CANARY_W = [2, 0.5, -1, 4, 0.75]; // expected slots: x[i] * w[i]
 export async function healthCheckHE(): Promise<'ok' | 'reset'> {
-  const reset = () => { lib = null; canary = null; refused = 0; return 'reset' as const; }; // old instance dropped whole, GC'd
+  // Only drop the instance this check ran against: in a burst, a waiter that saw the old instance fail must not
+  // throw away a fresh one another request already started. The old instance is dropped whole and GC'd.
+  const mine = lib;
+  const reset = () => { if (lib === mine) { lib = null; canary = null; } refused = 0; return 'reset' as const; };
   if (++refused >= RESET_EVERY) return reset();
   try {
     // Fail closed: the instance must compute a known product correctly, not merely not throw. The canary key is the

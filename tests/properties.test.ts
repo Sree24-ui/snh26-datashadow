@@ -1,7 +1,8 @@
 // Property and fuzz tests. Seeded and reproducible: FUZZ_SEED=<n> FUZZ_RUNS=<n> pnpm test.
 // Defaults keep `pnpm test` fast; CI's scheduled job runs them deep. A failure message always names the seed.
 import { describe, expect, it } from 'vitest';
-import { BANDS, ENDPOINTS, PROFILE_FIELDS, TENURE_MAX, TENURE_MIN } from '../src/contract';
+import { zstdCompressSync } from 'node:zlib';
+import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, PROFILE_FIELDS, TENURE_MAX, TENURE_MIN } from '../src/contract';
 import { detect } from '../src/classify';
 import { derive, features, type Profile } from '../src/compute';
 import { createSession } from '../src/he';
@@ -165,9 +166,9 @@ describe('server handlers (fuzz)', () => {
     const r = rng(SEED);
     const statuses: number[] = [];
     for (let i = 0; i < Math.max(20, RUNS / 10); i++) {
-      // Header bytes (first ~100 chars: SEAL magic, version, compression mode, sizes) are where a parser is weakest.
+      // SEAL header (first 24 chars), then the zstd frame header and first blocks, are where parsers are weakest.
       const chars = [...ct];
-      for (let n = int(r, 1, 8); n > 0; n--) { const at = r() < 0.6 ? int(r, 0, 100) : int(r, 0, chars.length - 3); chars[at] = B64[int(r, 0, 63)]!; }
+      for (let n = int(r, 1, 8); n > 0; n--) { const p = r(); const at = p < 0.3 ? int(r, 0, 24) : p < 0.8 ? int(r, 24, 2000) : int(r, 0, chars.length - 3); chars[at] = B64[int(r, 0, 63)]!; }
       const out = await handleEncrypted(JSON.stringify({ params, ct: chars.join('') }));
       expect([200, 422]).toContain(out.status);
       statuses.push(out.status);
@@ -177,6 +178,16 @@ describe('server handlers (fuzz)', () => {
     expect(Math.abs(s.decrypt(ok.body as never).score - riskPlain(x))).toBeLessThan(1e-6);
     console.log(`ciphertext fuzz: ${statuses.filter((c) => c === 422).length} refused, ${statuses.filter((c) => c === 200).length} computed on (body corruption is not detectable without integrity, by design)`);
   }, 120_000);
+  it('/api/encrypted: a zstd bomb with a valid SEAL header is refused before it reaches SEAL', async () => {
+    const z = zstdCompressSync(Buffer.alloc(50_000_000));
+    const total = 16 + z.length + ((3 - ((16 + z.length) % 3)) % 3);
+    const body = Buffer.alloc(total); z.copy(body, 16);
+    body.set([0x5e, 0xa1, 16, 4, 1, 2, 0, 0]); body.writeUInt32LE(total, 8);
+    const ct = body.toString('base64');
+    expect(validateOutbound('/api/encrypted', { params: ENCRYPTED_PARAMS, ct }).ok).toBe(true); // passes the shared header gate...
+    const out = await handleEncrypted(JSON.stringify({ params: ENCRYPTED_PARAMS, ct }));
+    expect(out).toEqual({ status: 422, body: { error: ['ct does not decompress to a ciphertext of the agreed size'] } }); // ...stopped by the inflate cap
+  });
 });
 
 describe('encrypted score (properties)', () => {

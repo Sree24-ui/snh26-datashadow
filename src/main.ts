@@ -7,7 +7,7 @@ import { ageYears, derive, emi, features, type Profile } from './compute.js';
 import { createSession, getHE } from './he.js';
 import { riskLabel } from './scoring.js';
 import { COMPUTATIONS, plan, type Decision } from './planner.js';
-import { EgressBlocked, Offline, egressLog, net, onEgress, send, type EgressRecord } from './egress.js';
+import { EgressBlocked, HttpError, Offline, egressLog, net, onEgress, send, type EgressRecord } from './egress.js';
 import { outbox } from './queue.js';
 import { syntheticProfile } from './synthetic.js';
 
@@ -127,7 +127,8 @@ function refreshProof() {
 
 // ---------- the run ----------
 let sessionP: ReturnType<typeof createSession> | undefined;
-let last: { p: Profile; req: DerivedRequest; resp: DerivedResponse; provisional: boolean } | null = null;
+// offline: the request is queued and goes out on reconnect; error: the server answered with an error, nothing is queued.
+let last: { p: Profile; req: DerivedRequest; resp: DerivedResponse; provisional: false | 'offline' | 'error' } | null = null;
 let rows = new Map<string, { chip: HTMLElement; why: HTMLElement; out: HTMLElement }>();
 const PROVISIONAL: DerivedResponse = { eligibility: 'review', rateLow: 11, rateHigh: 14 };
 const CHIPS: Record<Decision['where'], [string, string]> = {
@@ -148,6 +149,7 @@ async function run() {
     return;
   }
   showFormError(null, '');
+  last = null; // a flush answer for the previous profile must not paint into this run
   const { p } = r;
   rows = new Map();
   planEl.replaceChildren();
@@ -162,14 +164,14 @@ async function run() {
   const where = (id: string) => decisions.find((x) => x.c.id === id)!.d.where;
 
   const req = derive(p);
-  let resp = PROVISIONAL, provisional = true;
+  let resp = PROVISIONAL, provisional: false | 'offline' | 'error' = 'offline';
   const el = rows.get('eligibility')!;
   if (where('eligibility') === 'REMOTE_DERIVED') {
     try { resp = await send<DerivedResponse>('/api/derived', req); provisional = false; }
     catch (e) {
       setChip(el.chip, 'LOCAL');
       if (e instanceof Offline) { el.why.textContent = 'The server did not respond: showing a provisional local estimate and queueing the bands-only request.'; outbox.push(req); }
-      else el.why.textContent = `The server returned an error (${(e as Error).message}): showing a provisional local estimate.`;
+      else { provisional = 'error'; el.why.textContent = `The server returned an error (${(e as Error).message}): showing a provisional local estimate.`; }
     }
   } else outbox.push(req); // planned offline: queue now, send on reconnect
 
@@ -224,7 +226,7 @@ function renderResult() {
   const el = rows.get('eligibility'), em = rows.get('emi');
   if (el) {
     el.out.textContent = provisional
-      ? `Provisional estimate: ${resp.rateLow}–${resp.rateHigh}% p.a.${outbox.all().length ? ` ${outbox.all().length} bands-only request(s) queued.` : ''}`
+      ? `Provisional estimate: ${resp.rateLow}–${resp.rateHigh}% p.a.${provisional === 'offline' && outbox.all().length ? ` ${outbox.all().length} bands-only request(s) queued.` : ''}`
       : `Server returned: ${resp.eligibility}, ${resp.rateLow}–${resp.rateHigh}% p.a.`;
     if (!provisional) { setChip(el.chip, 'REMOTE_DERIVED'); el.why.textContent = 'Sent only the bands shown on the right; the server applied its policy to them.'; }
   }
@@ -232,8 +234,10 @@ function renderResult() {
   $('result').replaceChildren(h('div', 'result',
     h('h3', '', provisional ? 'Provisional result' : 'Result'),
     h('div', 'big', `${resp.eligibility[0]!.toUpperCase()}${resp.eligibility.slice(1)} · ${inr(m)} a month`),
-    h('p', '', provisional
+    h('p', '', provisional === 'offline'
       ? 'Estimated here because the server could not be reached. When you are back online, a request with bands only goes out to confirm it.'
+      : provisional === 'error'
+      ? 'Estimated here because the server returned an error. Nothing was queued; run the check again to retry.'
       : 'The server decided the band from coarse inputs only. The monthly figure was computed here from your exact numbers, which the server never saw.')));
 }
 
@@ -247,8 +251,9 @@ async function doFlush() {
       outbox.shift();
       if (last?.provisional && JSON.stringify(head) === JSON.stringify(last.req)) { last = { ...last, resp, provisional: false }; renderResult(); }
     } catch (e) {
-      if (e instanceof Offline) return; // still offline: keep the queue and try on the next reconnect
-      outbox.shift(); // refused by the guard or the server: drop it, or it would block every later entry forever
+      // Still offline or the server is failing (5xx): keep the queue and retry on the next trigger.
+      if (e instanceof Offline || (e instanceof HttpError && e.status >= 500)) return;
+      outbox.shift(); // refused by the guard or as a bad request (4xx): retrying cannot help, and it would block every later entry
     }
   }
 }

@@ -17,9 +17,10 @@ const raw = (method: string, path: string, body = '') => new Promise<{ status: n
 const good = JSON.stringify({ dtiBand: '<18%', incomeBand: '55-85k', ageBand: '31-39', loanBand: '4-7L', tenureMonths: 60 });
 
 describe('server trust boundary (regressions from the Dec 2026 audit)', () => {
-  it('a long letter run cannot make validation quadratic (was 10 s for 80 KB)', () => {
+  it("a long letter run cannot make validation quadratic (was 10 s for 80 KB)", () => {
     const t = performance.now();
-    expect(validateOutbound('/api/derived', { x: 'a'.repeat(1_000_000) }).ok).toBe(false);
+    // 40 KB: linear code takes ~1 ms, the quadratic baseline ~2.5 s, so a regression fails here instead of hanging.
+    expect(validateOutbound('/api/derived', { x: 'a'.repeat(40_000) }).ok).toBe(false);
     expect(performance.now() - t).toBeLessThan(200);
   });
   it('oversized bodies get 413 before being parsed', async () => {

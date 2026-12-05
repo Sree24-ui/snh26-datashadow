@@ -12,6 +12,7 @@ export class EgressBlocked extends Error {
   constructor(public errors: string[]) { super(`egress blocked: ${errors.join('; ')}`); }
 }
 export class Offline extends Error { constructor() { super('offline'); } }
+export class HttpError extends Error { constructor(public status: number) { super(`server ${status}`); } }
 
 export const egressLog: EgressRecord[] = [];
 const listeners = new Set<(r: EgressRecord) => void>();
@@ -42,6 +43,6 @@ export async function send<T>(endpoint: string, payload: unknown): Promise<T> {
     throw new Offline();
   }
   record({ at: Date.now(), endpoint, body, verdict: 'sent', errors: [], status: res.status });
-  if (!res.ok) throw new Error(`server ${res.status}`);
+  if (!res.ok) throw new HttpError(res.status);
   return (await res.json()) as T;
 }

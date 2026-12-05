@@ -79,7 +79,8 @@ async function main() {
         await ctx.close();
       }
     }
-    // ---- UI behaviour checks (regressions from the Dec 2026 audit); local server only ----
+    // ---- UI behaviour checks (regressions from the Dec 2026 audit); local build only, so skipped on hosted runs ----
+    if (!HOSTED) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     const posts: string[] = [];
@@ -93,7 +94,8 @@ async function main() {
     if (!uiChecks['double submit sends one bands request']) console.log('posts seen:', posts);
     await page.route('**/api/derived', (r) => r.fulfill({ status: 500, body: '{}' }));
     await page.click('#run'); await page.waitForFunction(() => !(document.querySelector('#run') as HTMLButtonElement).disabled);
-    check('server error falls back to a provisional result and re-enables the button', (await page.textContent('#result h3')) === 'Provisional result');
+    check('server error falls back to a provisional result, says nothing was queued, and re-enables the button',
+      (await page.textContent('#result h3')) === 'Provisional result' && /server returned an error/.test((await page.textContent('#result p')) ?? ''));
     await page.unroute('**/api/derived');
     await page.fill('#f-tenureMonths', '7.5'); await page.click('#run');
     check('invalid input marks the field, focuses it and clears the old result',
@@ -103,10 +105,18 @@ async function main() {
     await page.fill('#f-dob', p.dob!);
     await page.check('#offline'); await page.click('#run'); await page.waitForSelector('#result .result');
     await page.fill('#f-loanAmount', String(Number(p.loanAmount) * 3)); await page.click('#run'); await page.waitForSelector('#result .result');
+    // Answer each queued body distinguishably, so applying the old profile's answer would show on screen.
+    const queued = JSON.parse((await page.evaluate(() => localStorage.getItem('datashadow-outbox'))) ?? '[]') as { loanBand: string }[];
+    await page.route('**/api/derived', (r) => {
+      const old = (JSON.parse(r.request().postData() ?? '{}') as { loanBand?: string }).loanBand === queued[0]?.loanBand;
+      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ eligibility: 'eligible', rateLow: old ? 21 : 8, rateHigh: old ? 22 : 9 }) });
+    });
     await page.uncheck('#offline'); await page.waitForFunction(() => document.querySelector('#result h3')?.textContent === 'Result', null, { timeout: 5000 }).catch(() => {});
     check('after reconnect the result belongs to the profile on screen, and the queue is empty',
-      (await page.textContent('#result h3')) === 'Result' && (await page.evaluate(() => localStorage.getItem('datashadow-outbox'))) === '[]');
+      queued.length === 2 && queued[0]!.loanBand !== queued[1]!.loanBand && (await page.textContent('#result h3')) === 'Result'
+      && /8–9% p\.a\./.test((await page.textContent('#plan')) ?? '') && (await page.evaluate(() => localStorage.getItem('datashadow-outbox'))) === '[]');
     await ctx.close();
+    }
   } finally { await browser.close(); await srv.close(); }
 
   console.table(rows.map(({ note, ...r }) => r));
@@ -127,7 +137,7 @@ async function main() {
   console.log(summary);
   mkdirSync('harness/out', { recursive: true });
   writeFileSync(HOSTED ? 'harness/out/report-hosted.json' : 'harness/out/report.json', JSON.stringify({ at: new Date().toISOString(), hosted: HOSTED ?? null, serverLogsChecked: !HOSTED, summary, rows }, null, 2));
-  const pass = Object.values(uiChecks).length === 5 && Object.values(uiChecks).every(Boolean) && summary.appLeakedBrowser === 0 && (summary.appLeakedServer === 0 || notMeasured(app)) && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
+  const pass = (HOSTED ? true : Object.values(uiChecks).length === 5 && Object.values(uiChecks).every(Boolean)) && summary.appLeakedBrowser === 0 && (summary.appLeakedServer === 0 || notMeasured(app)) && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
     && summary.controlLeakedBrowser === summary.controlPlanted && summary.controlLeakedServer === summary.controlPlanted;
   console.log(pass ? 'PASS' : 'FAIL');
   process.exit(pass ? 0 : 1);
