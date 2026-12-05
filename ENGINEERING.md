@@ -131,14 +131,14 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 - `check`, every push and PR: frozen-lockfile install, strict `tsc` + build, all tests, `pnpm audit --audit-level high`.
 - `egress`, every push and PR: Playwright Chromium, build, harness. Fails unless 0 leaks, the control leaks everything, and all UI checks pass. Uploads the report.
 - `deep`, weekly or manual: 3 seeds × 10,000 fuzz cases, plus the benchmark (artefacts uploaded).
-- No deploy step: deployment stays a manual decision.
+- No deploy step in CI. Vercel's Git integration deploys every push to `main` to production and every other branch to a preview, so merging to `main` is the deploy decision.
 - Secret scanning: not in CI. GitHub push protection is an account setting and was not changed.
 
 ## 8. Remaining risks (honest list)
 
 - **No rate limiting.** A burst of malformed ciphertexts costs about 15 ms of CPU each (refusal plus the canary check) and pushed peak RSS to about 850 MB in a tight local loop (retained memory after GC about 250 MB). Mitigation needs a platform rule, such as Vercel Firewall rate limiting, which is an account change.
 - **Silent heap corruption by an accepted ciphertext** would not trigger the canary check, which runs after refusals only. Fuzzing observed corruption only on refused loads.
-- **Hosted deployment is not re-verified** after these changes. The Vercel preview from 2 Dec predates them.
+- **Production verified at the API level only.** On 5 Dec the production deployment of `34ea083` passed the hosted probe and spot checks (`bench/out/evidence/2026-12-05-production.txt`). The browser harness has not been run against it, and whether the site is reachable without a Vercel login was not checked.
 - **Bands are fit to synthetic data.** (The tenure band is not fitted: it is the policy's own 240-month cut.) Utility and uniqueness numbers will differ on real applicants.
 - The encrypted path offers **no result integrity**, and the client learns the server's weights.
 - `'unsafe-eval'` remains in the CSP (required by node-seal, tested).
@@ -157,7 +157,8 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 | Structured logging without personal data | yes (Vercel functions) |
 | Health check endpoint | no. The service is stateless; Vercel's own function health applies. Add `/api/health` if an external monitor is set up. |
 | Error tracking / alerting | no |
+| Deployed and checked | yes: production deployment of `34ea083` on 5 Dec; API probe, contract change, bomb cap and headers verified (`bench/out/evidence/2026-12-05-production.txt`); browser harness not run there |
 | Rollback | Vercel keeps immutable deployments; rollback is a promote of the previous one (not exercised) |
 | Data retention | server stores nothing; the browser keeps only the bands-only outbox in `localStorage` until it is sent |
 
-**Assessment:** a well-tested prototype with a verified privacy property and hardened inputs. **Not production-ready.** It lacks rate limiting, monitoring and alerting, a re-verified hosted deployment, and real-data calibration of the bands.
+**Assessment:** a well-tested prototype with a verified privacy property and hardened inputs. **Not production-ready.** It lacks rate limiting, monitoring and alerting, a browser-level leak check against production, and real-data calibration of the bands.
