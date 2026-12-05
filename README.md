@@ -5,10 +5,10 @@ A loan pre-check that never sees your profile. The browser classifies fields, de
 ## Run
 ```bash
 pnpm install
-pnpm test            # 21 unit tests, including "only src/egress.ts may touch the network"
-pnpm build && pnpm serve   # http://localhost:4173
-pnpm bench           # utility vs granularity, latency and bytes, hash recoverability -> bench/out/report.json
-PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a leaky control; omit PW_CHROMIUM if Playwright's own browser is installed
+pnpm test            # 41 tests: unit, server boundary, seeded property/fuzz (FUZZ_SEED / FUZZ_RUNS for deep runs)
+pnpm build && pnpm serve   # http://localhost:4173 (same security headers as production, read from vercel.json)
+pnpm bench           # utility vs granularity, latency distributions and bytes, hash recoverability -> bench/out/report.json
+PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a leaky control + UI regression checks; omit PW_CHROMIUM if Playwright's own browser is installed
 ```
 
 ## How it works
@@ -21,12 +21,12 @@ PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a 
 - `harness/egress-test.ts`: plants synthetic identifiers, runs 4 workflows x 5 profiles in headless Chromium, and counts planted values seen in requests and in server logs. A deliberately leaky control page must leak all of them, or the test fails.
 
 ## Latest harness result (local, Chromium only)
-App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 7.7e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. Raw output: `harness/out/report.json`.
+App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 5.1e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. UI regression checks (double submit, server error, invalid input, under-18 date of birth, offline then reconnect with a changed profile): 5 of 5. Run on 5 Dec; committed output: `harness/evidence/2026-12-05-local.json` (each run writes `harness/out/report.json`).
 
-**Hosted run** (Vercel preview deployment, same Chromium): 0 of 165 planted values appeared in any browser request, 0 external requests, guard blocked 5 of 5, encrypted score within 6.1e-9 of plaintext in 5 of 5, risk refused offline; the local leaky control still leaked 55 of 55. Server logs are not readable on Vercel, so the server-side leak count is not checked in this run (the local run covers it). Run it with `vercel env run -- sh -c 'HARNESS_URL=<preview-url> npx tsx harness/egress-test.ts'`; output goes to `harness/out/report-hosted.json`.
+**Hosted run** (Vercel preview deployment, same Chromium, 2 Dec, before the changes in `ENGINEERING.md`; not re-run): 0 of 165 planted values appeared in any browser request, 0 external requests, guard blocked 5 of 5, encrypted score within 6.1e-9 of plaintext in 5 of 5, risk refused offline; the local leaky control still leaked 55 of 55. Server logs are not readable on Vercel, so the server-side leak count is not checked in this run (the local run covers it). Run it with `vercel env run -- sh -c 'HARNESS_URL=<preview-url> npx tsx harness/egress-test.ts'`; output goes to `harness/out/report-hosted.json`.
 
 ## Benchmarks (local, `pnpm bench`, synthetic data, 60,000 profiles)
-Numbers below are one run on one laptop; latency varies by a few ms per run, the utility table is deterministic. Raw output: `bench/out/report.json`.
+Numbers below are from one laptop; latency varies by a few ms per run, the utility table is deterministic. Raw output: `bench/out/report.json`; the runs quoted here are kept in `bench/out/evidence/2026-12-05-tenure-band-run{1,2,3}.json`.
 
 **What the server can still decide from bands.** Ground truth is the exact linear risk label (low/medium/high, 35/47/18 percent of the synthetic population). Agreement is measured on a held-out half. Always guessing the biggest class scores 47 percent.
 
@@ -40,25 +40,29 @@ Numbers below are one run on one laptop; latency varies by a few ms per run, the
 | 32 | 98% | 98% |
 | exact values (encrypted path) | 100% | n/a, server sees only ciphertext |
 
-The bands the app sends (4 bands each, tenure exact) recover 83% of the exact label with 2.5% of profiles unique (lookup-table method). Before retuning the edges to this population they recovered 77% with 0.9% unique; the cost is more uniqueness, mostly from sending tenure exactly. The edges are equal-frequency on the synthetic population, rounded, with open-ended first and last bands. They are fit to synthetic data, so refit on real applicant data before trusting these percentages. Between 8 and 16 bins, agreement gains 5 points while uniqueness jumps from 4% to 75%: that is the case for the encrypted path when exact values matter.
+The bands the app sends (4 bands each, plus tenure as over or under 20 years) recover 85% of the exact label (84.6%, lookup-table method) with no profile unique on its request; the median profile shares its request with 294 others. Until 5 Dec the app sent tenure in exact months, which made 2.5% of profiles unique and recovered 82.8%: the server's policy only ever asked whether tenure is over 20 years, so the exact value added risk and no utility. The edges are equal-frequency on the synthetic population, rounded, with open-ended first and last bands. They are fit to synthetic data, so refit on real applicant data before trusting these percentages. Between 8 and 16 bins, agreement gains 5 points while uniqueness jumps from 4% to 75%: that is the case for the encrypted path when exact values matter.
 
-**Cost of the encrypted path** (node, localhost, so compute and serialisation only; add your network round trip, and browser WASM will differ):
+**Cost of the encrypted path** (node, localhost, so compute and serialisation only; add your network round trip, and browser WASM will differ). Three runs, n = 1,000 bands and n = 200 encrypted samples each after 20 warm-ups, no samples dropped; raw files in `bench/out/evidence/`.
 
 | | Bands (`/api/derived`) | Encrypted (`/api/encrypted`) |
 |---|---|---|
-| Request / response | 97 B / 53 B | 445,592 B / 313,971 B (337 KB / 237 KB gzipped) |
-| p50 / p95 total | 0.2 / 0.4 ms | 18 / 22 ms (encrypt 6.6, server 8.8 round trip, decrypt 2.9) |
-| First use | none | about 260 ms to load SEAL and generate keys |
+| Request / response | 95 B / 57 B | 313,825 B / 174,979 B (237 KB / 132 KB gzipped) |
+| Total p50 / p95 / p99 | 0.16–0.17 / 0.34–0.36 / 0.45–0.50 ms | 12.1–13.4 / 15.0–19.6 / 17.1–26.7 ms across the three runs (encrypt 4.3, server round trip 6.4–7.4, decrypt 1.4 at p50) |
+| First use | none | about 170 ms to start SEAL, then 6 ms for keys |
+| 16 requests at once | | about 110–130 ms wall: one Node process does SEAL work on one thread, so requests queue |
 
-Reference: the raw synthetic profile is 273 B, so the encrypted request is about 1,600 times larger.
+The server round trip is about 0.5 ms slower than before the review fixes because the server now inflates each ciphertext under a size cap before SEAL reads it (see `ENGINEERING.md`, section 4). The encrypted request is about 3,300 times the bands request, and the raw synthetic profile is 273 B. The decrypted label matched the plaintext label in 200 of 200 samples per run (measured, not assumed).
 
-**Why not just hash the identifiers?** Unsalted SHA-256 measured at about 1.8 million hashes per second on one thread. A hashed pincode was recovered in 0.24 s and a hashed date of birth in 0.02 s (both searched for real). Extrapolating from that rate, not measured: worst case about 0.6 hours for an Indian mobile number, 12 hours for an Aadhaar number, 460 hours for a PAN, on one CPU thread. A GPU is far faster and was not measured.
+Earlier versions used the CKKS modulus chain 60/40/40/60. One multiply by plaintext plus one rescale needs only one 40-bit level, so it is now 60/40/60. Measured with the same benchmark: total p50 18.2 → 11.9 ms, request 446 → 314 KB, response 314 → 175 KB, first use 273 → 172 ms, score error unchanged (about 1e-8). Files: `2026-12-05-old-params-new-method.json` vs `bench-final-run1.json`.
+
+**Why not just hash the identifiers?** Unsalted SHA-256 measured at 1.2 to 1.7 million hashes per second on one thread. A hashed pincode was recovered in about 0.25 s and a hashed date of birth in about 0.02 s (both searched for real). Extrapolating from that rate, not measured: worst case under an hour for an Indian mobile number, about half a day for an Aadhaar number, and 500–700 hours for a PAN, on one CPU thread (the rate varied from 1.2 to 1.7 million per second across runs). A GPU is far faster and was not measured.
 
 ## Limits
-- Hosted check done once on Vercel (`npx tsx bench/hosted.mts <url>`): 8 of 8 encrypted round trips decrypted to the plaintext score, a garbage ciphertext and an extra field were both rejected with 422. The 4 s median it printed includes starting the `vercel curl` process and uploading 445 KB, so it is an upper bound, not a browser latency.
+- Hosted check done once on Vercel on 2 Dec, before the changes recorded in `ENGINEERING.md` (`npx tsx bench/hosted.mts <url>`): 8 of 8 encrypted round trips decrypted to the plaintext score, a garbage ciphertext and an extra field were both rejected with 422. Its output was not saved, and it has not been re-run against the current version.
 - Relative imports carry `.js` extensions because Vercel runs the API functions as Node ES modules.
-- Encrypted path costs roughly 400x the bytes of the bands request, and the client learns per-feature contributions, so the server's weights are not private.
-- The CSP includes `unsafe-eval` and `wasm-unsafe-eval` because node-seal needs them; `connect-src 'self'` still limits network access to the same origin.
+- Encrypted path costs about 3,300x the bytes of the bands request, and the client learns per-feature contributions, so the server's weights are not private.
+- The CSP includes `unsafe-eval` and `wasm-unsafe-eval` because node-seal needs them (tested: without `unsafe-eval` the encrypted path never completes in Chromium); `connect-src 'self'` still limits network access to the same origin.
+- No rate limiting. A burst of malformed ciphertexts costs the server about 15 ms each and raised peak memory to about 850 MB in a tight local loop (retained memory after GC stays about 250 MB). Use a platform rate limit (for example a Vercel Firewall rule) before real traffic.
 - Linear functions only, no result integrity. See the in-app limits section for the full threat model.
 
 ## Disclosure

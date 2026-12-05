@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"], "strict": true, "noUncheckedIndexedAccess": true,
     "noEmit": true, "skipLibCheck": true, "types": ["node"], "isolatedModules": true
   },
-  "include": ["src", "server", "api", "harness", "tests"]
+  "include": ["src", "server", "api", "harness", "tests", "bench"]
 }

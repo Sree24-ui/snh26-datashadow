@@ -18,7 +18,7 @@ export function incomeBand(income: number): DerivedRequest['incomeBand'] {
   return pick(BANDS.incomeBand, idx(income, EDGES.income));
 }
 /** Completed years of age. */
-const ageYears = (dob: string, now: Date) => {
+export const ageYears = (dob: string, now: Date) => {
   const b = new Date(dob);
   let a = now.getUTCFullYear() - b.getUTCFullYear();
   if (now.getUTCMonth() < b.getUTCMonth() || (now.getUTCMonth() === b.getUTCMonth() && now.getUTCDate() < b.getUTCDate())) a--;
@@ -31,14 +31,14 @@ export function loanBand(amount: number): DerivedRequest['loanBand'] {
   return pick(BANDS.loanBand, idx(amount, EDGES.loan));
 }
 
-/** The minimum representation the server needs: coarse bands + public tenure. */
+/** The minimum representation the server needs: coarse bands only. */
 export function derive(p: Profile, now = new Date()): DerivedRequest {
   return {
     dtiBand: dtiBand(p.monthlyIncome, p.monthlyDebt),
     incomeBand: incomeBand(p.monthlyIncome),
     ageBand: ageBand(p.dob, now),
     loanBand: loanBand(p.loanAmount),
-    tenureMonths: p.tenureMonths,
+    tenureBand: p.tenureMonths > 240 ? '>20y' : '<=20y',
   };
 }
 
@@ -48,8 +48,12 @@ export function emi(principal: number, annualPct: number, months: number): numbe
   return r === 0 ? principal / months : (principal * r * (1 + r) ** months) / ((1 + r) ** months - 1);
 }
 
-/** Normalised numeric features for the encrypted linear score. Capped so ciphertext values stay small. */
+/**
+ * Normalised numeric features for the encrypted linear score. Money is not capped below the form's own limit
+ * (₹1e9), so the score really uses the exact figures; the bounds only stop a hostile value from overflowing CKKS.
+ * Largest slot after weighting: 3.0 × 1e4 = 3e4, far inside the ±5e5 the remaining 60-bit prime holds at scale 2^40.
+ */
 export function features(p: Profile, now = new Date()): number[] {
   const cap = (v: number, hi: number) => Math.min(Math.max(v, 0), hi);
-  return [cap(p.monthlyIncome / 1e5, 3), cap(p.monthlyDebt / 1e5, 3), cap(p.loanAmount / 1e6, 5), cap(ageYears(p.dob, now) / 100, 1), cap(p.tenureMonths / 360, 1)];
+  return [cap(p.monthlyIncome / 1e5, 1e4), cap(p.monthlyDebt / 1e5, 1e4), cap(p.loanAmount / 1e6, 1e3), cap(ageYears(p.dob, now) / 100, 1), cap(p.tenureMonths / 360, 1)];
 }

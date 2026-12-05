@@ -6,7 +6,7 @@ import { validateOutbound } from '../src/validate';
 import { handleEncrypted } from '../server/encrypted';
 import { syntheticProfile } from '../src/synthetic';
 import { ENCRYPTED_PARAMS } from '../src/contract';
-import { applyWeights } from '../src/he';
+import { applyWeights, healthCheckHE } from '../src/he';
 
 const profile = () => { const p = syntheticProfile(5); return { dob: p.dob, monthlyIncome: +p.monthlyIncome, monthlyDebt: +p.monthlyDebt, loanAmount: +p.loanAmount, tenureMonths: +p.tenureMonths }; };
 
@@ -45,4 +45,16 @@ describe('encrypted risk score', () => {
     for (let i = 0; i < 200; i++) await applyWeights(ct, [1, 1, 1, 1, 1]);
     expect(process.memoryUsage().rss - before).toBeLessThan(60e6); // unfixed code grows ~1 MB per request
   }, 60_000);
+  it('health check: a healthy instance passes the canary, and a burst of refusals past the recycle limit never breaks honest requests', async () => {
+    const s = await createSession();
+    const x = features(profile(), new Date('2026-12-01'));
+    const { ct } = s.encrypt(x);
+    expect(await healthCheckHE()).toBe('ok');
+    const honest = Array.from({ length: 30 }, () => handleEncrypted(JSON.stringify({ params: ENCRYPTED_PARAMS, ct })));
+    const checks = Array.from({ length: 120 }, () => healthCheckHE()); // crosses RESET_EVERY (50) twice while honest work is in flight
+    const [outs, verdicts] = await Promise.all([Promise.all(honest), Promise.all(checks)]);
+    expect(verdicts).toContain('reset');
+    for (const o of outs) { expect(o.status).toBe(200); expect(Math.abs(s.decrypt(o.body as never).score - riskPlain(x))).toBeLessThan(1e-6); }
+    expect(await healthCheckHE()).toBe('ok');
+  }, 120_000);
 });

@@ -1,0 +1,243 @@
+{
+  "generated": "2026-12-05T07:24:34.184Z",
+  "utility": {
+    "n": 60000,
+    "labelBalance": {
+      "low": 0.3529,
+      "medium": 0.4701,
+      "high": 0.177
+    },
+    "majorityBaseline": 0.4701,
+    "rows": [
+      {
+        "binsPerFeature": 1,
+        "tableAgreement": 0.4732,
+        "unseenCellShare": 0,
+        "uniqueShare": 0,
+        "medianGroupSize": 60000,
+        "modelAgreement": 0.4732
+      },
+      {
+        "binsPerFeature": 2,
+        "tableAgreement": 0.7156,
+        "unseenCellShare": 0,
+        "uniqueShare": 0,
+        "medianGroupSize": 2980,
+        "modelAgreement": 0.6144
+      },
+      {
+        "binsPerFeature": 3,
+        "tableAgreement": 0.8024,
+        "unseenCellShare": 0.0002,
+        "uniqueShare": 0.0001,
+        "medianGroupSize": 568,
+        "modelAgreement": 0.7574
+      },
+      {
+        "binsPerFeature": 4,
+        "tableAgreement": 0.8429,
+        "unseenCellShare": 0.0012,
+        "uniqueShare": 0.0006,
+        "medianGroupSize": 153,
+        "modelAgreement": 0.8166
+      },
+      {
+        "binsPerFeature": 6,
+        "tableAgreement": 0.8749,
+        "unseenCellShare": 0.0128,
+        "uniqueShare": 0.0053,
+        "medianGroupSize": 24,
+        "modelAgreement": 0.8701
+      },
+      {
+        "binsPerFeature": 8,
+        "tableAgreement": 0.8507,
+        "unseenCellShare": 0.1114,
+        "uniqueShare": 0.0387,
+        "medianGroupSize": 7,
+        "modelAgreement": 0.9023
+      },
+      {
+        "binsPerFeature": 16,
+        "tableAgreement": 0.5674,
+        "unseenCellShare": 0.8488,
+        "uniqueShare": 0.7454,
+        "medianGroupSize": 1,
+        "modelAgreement": 0.9523
+      },
+      {
+        "binsPerFeature": 32,
+        "tableAgreement": 0.4792,
+        "unseenCellShare": 0.9917,
+        "uniqueShare": 0.9839,
+        "medianGroupSize": 1,
+        "modelAgreement": 0.9755
+      },
+      {
+        "binsPerFeature": "shipped (4 bands x4, tenure over/under 20y)",
+        "tableAgreement": 0.8461,
+        "unseenCellShare": 0,
+        "uniqueShare": 0,
+        "medianGroupSize": 294
+      },
+      {
+        "binsPerFeature": "exact (encrypted path: see latency.encrypted.labelAgreement, measured)",
+        "tableAgreement": null,
+        "modelAgreement": null,
+        "unseenCellShare": 0,
+        "uniqueShare": 1,
+        "medianGroupSize": 1
+      }
+    ]
+  },
+  "latency": {
+    "note": "localhost, node runtime: compute + serialisation only. Add your real network RTT; browser WASM will differ. Times in ms; every post-warm-up sample is kept.",
+    "derived": {
+      "roundTrip": {
+        "n": 1000,
+        "min": 0.1,
+        "p50": 0.16,
+        "p90": 0.31,
+        "p95": 0.34,
+        "p99": 0.45,
+        "max": 2.36,
+        "mean": 0.19,
+        "sd": 0.14
+      },
+      "warmup": 20,
+      "requestBytes": 95,
+      "responseBytes": 57
+    },
+    "encrypted": {
+      "coldStart": {
+        "sealInitMs": 175.7,
+        "keygenMs": 5.88
+      },
+      "warmup": 20,
+      "encrypt": {
+        "n": 200,
+        "min": 4.15,
+        "p50": 4.29,
+        "p90": 4.7,
+        "p95": 5.23,
+        "p99": 6.62,
+        "max": 13.04,
+        "mean": 4.51,
+        "sd": 0.95
+      },
+      "roundTrip": {
+        "n": 200,
+        "min": 5.85,
+        "p50": 6.38,
+        "p90": 8.01,
+        "p95": 9.01,
+        "p99": 11.39,
+        "max": 11.91,
+        "mean": 6.81,
+        "sd": 1.07
+      },
+      "decrypt": {
+        "n": 200,
+        "min": 1.28,
+        "p50": 1.33,
+        "p90": 1.5,
+        "p95": 1.78,
+        "p99": 2.58,
+        "max": 3.45,
+        "mean": 1.4,
+        "sd": 0.26
+      },
+      "total": {
+        "n": 200,
+        "min": 11.32,
+        "p50": 12.08,
+        "p90": 14.29,
+        "p95": 15.63,
+        "p99": 18.9,
+        "max": 24.39,
+        "mean": 12.72,
+        "sd": 1.73
+      },
+      "requestBytes": 313773,
+      "responseBytes": 174979,
+      "requestGzipBytes": 236880,
+      "responseGzipBytes": 132398,
+      "bytesRatioVsBands": 3303,
+      "maxAbsScoreErr": 8.95472290762811e-9,
+      "labelAgreement": 1
+    },
+    "concurrency": [
+      {
+        "inFlight": 1,
+        "wallMs": 33.64,
+        "perRequest": {
+          "n": 1,
+          "min": 33.52,
+          "p50": 33.52,
+          "p90": 33.52,
+          "p95": 33.52,
+          "max": 33.52,
+          "mean": 33.52,
+          "sd": 0
+        }
+      },
+      {
+        "inFlight": 4,
+        "wallMs": 54.53,
+        "perRequest": {
+          "n": 4,
+          "min": 31.87,
+          "p50": 36.09,
+          "p90": 43.17,
+          "p95": 43.17,
+          "max": 43.17,
+          "mean": 36.96,
+          "sd": 4.66
+        }
+      },
+      {
+        "inFlight": 16,
+        "wallMs": 127.69,
+        "perRequest": {
+          "n": 16,
+          "min": 40.9,
+          "p50": 73,
+          "p90": 120.47,
+          "p95": 126.39,
+          "max": 126.39,
+          "mean": 76.96,
+          "sd": 29.93
+        }
+      }
+    ],
+    "rawProfileBytesForReference": 273
+  },
+  "hashing": {
+    "note": "unsalted SHA-256, single thread, this machine. Extrapolated rows are space/rate, not measured searches.",
+    "measuredHashesPerSec": 1609664,
+    "recovered": {
+      "pincode": {
+        "candidates": 900000,
+        "seconds": 0.241
+      },
+      "dob": {
+        "candidates": 22280,
+        "seconds": 0.015
+      }
+    },
+    "extrapolated": {
+      "Indian mobile (6-9 + 9 digits)": {
+        "space": 4000000000,
+        "worstCaseHours": 0.69
+      },
+      "Aadhaar (first digit 2-9, check digit derived)": {
+        "space": 80000000000,
+        "worstCaseHours": 13.81
+      },
+      "PAN (AAAAA9999A)": {
+        "space": 3089157760000,
+        "worstCaseHours": 533.09
+      }
+    }
+  }
+}

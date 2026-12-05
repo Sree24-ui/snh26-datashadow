@@ -1,0 +1,60 @@
+name: ci
+on:
+  push:
+  pull_request:
+  schedule: [{ cron: '0 3 * * 1' }] # weekly deep run
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check: # every push / PR: types, unit + property tests, build, dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build          # tsc --noEmit (strict) + vite build
+      - run: pnpm test           # unit, server boundary, seeded property/fuzz (default depth)
+      - run: pnpm audit --audit-level high
+
+  egress: # every push / PR: the privacy claim itself, in headless Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build && pnpm harness   # fails unless 0 leaks, control leaks all, UI checks pass
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: harness-report, path: harness/out/report.json }
+
+  deep: # weekly or on demand: deep fuzz across seeds, and the benchmark
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { matrix: { seed: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: FUZZ_SEED=${{ matrix.seed }} FUZZ_RUNS=10000 pnpm exec vitest run tests/properties.test.ts
+      - run: pnpm bench
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ matrix.seed }}
+          path: bench/out/report.json

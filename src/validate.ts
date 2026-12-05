@@ -1,4 +1,4 @@
-import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, TENURE_MAX, TENURE_MIN } from './contract.js';
+import { BANDS, ENCRYPTED_PARAMS, ENDPOINTS, MAX_CT_B64, MAX_DERIVED_BYTES } from './contract.js';
 import { detect } from './classify.js';
 
 export interface Verdict { ok: boolean; errors: string[] }
@@ -7,7 +7,7 @@ export interface Verdict { ok: boolean; errors: string[] }
 export function validateOutbound(endpoint: string, payload: unknown): Verdict {
   if (endpoint === '/api/encrypted') return validateEncrypted(payload);
   const errors: string[] = [];
-  const allowed = (ENDPOINTS as Record<string, readonly string[]>)[endpoint];
+  const allowed = Object.hasOwn(ENDPOINTS, endpoint) ? (ENDPOINTS as Record<string, readonly string[]>)[endpoint] : undefined; // own keys only: "__proto__" is not an endpoint
   if (!allowed) return { ok: false, errors: [`endpoint ${endpoint} is not in the contract`] };
   if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
     return { ok: false, errors: ['payload must be a plain object'] };
@@ -18,12 +18,11 @@ export function validateOutbound(endpoint: string, payload: unknown): Verdict {
   for (const [k, bands] of Object.entries(BANDS)) {
     if (k in obj && !(bands as readonly unknown[]).includes(obj[k])) errors.push(`"${k}" is not an allowed band value`);
   }
-  const t = obj.tenureMonths;
-  if ('tenureMonths' in obj && !(Number.isInteger(t) && (t as number) >= TENURE_MIN && (t as number) <= TENURE_MAX)) {
-    errors.push('"tenureMonths" must be an integer in range');
-  }
   // Defence in depth: even a contract-shaped body must not contain an identifier pattern.
-  for (const hit of detect(JSON.stringify(payload))) errors.push(`body contains a ${hit.id} pattern`);
+  // A valid body is ~100 bytes; the size bound keeps the detectors (one is quadratic on long letter runs) cheap.
+  const text = JSON.stringify(payload);
+  if (text.length > MAX_DERIVED_BYTES) errors.push(`body is larger than any contract shape (${MAX_DERIVED_BYTES} bytes)`);
+  else for (const hit of detect(text)) errors.push(`body contains a ${hit.id} pattern`);
   return { ok: errors.length === 0, errors };
 }
 
@@ -39,8 +38,22 @@ function validateEncrypted(payload: unknown): Verdict {
   const errors: string[] = [];
   for (const k of Object.keys(o)) if (k !== 'params' && k !== 'ct') errors.push(`field "${k}" is not in the contract`);
   if (o.params !== ENCRYPTED_PARAMS) errors.push('"params" is not the agreed parameter set');
-  if (typeof o.ct !== 'string' || o.ct.length < 1000 || o.ct.length > MAX_CT_B64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(o.ct)) {
+  if (typeof o.ct !== 'string' || o.ct.length < 1000 || o.ct.length > MAX_CT_B64 || o.ct.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(o.ct)) {
     errors.push('"ct" must be base64 ciphertext of a bounded size');
-  }
+  } else if (!sealHeaderOk(o.ct)) errors.push('"ct" does not carry the expected SEAL header');
   return { ok: errors.length === 0, errors };
+}
+
+/**
+ * SEAL's 16-byte serialisation header, checked in plain JS before any byte reaches the WASM parser:
+ * magic 0xA15E, header size 16, SEAL 4.1, zstd, reserved 0, and a declared size equal to the real decoded size.
+ * Fuzzing showed malformed headers can abort SEAL and leave its WASM heap unusable, so this is a hard gate.
+ */
+function sealHeaderOk(ct: string): boolean {
+  const h = atob(ct.slice(0, 24));
+  const u8 = (i: number) => h.charCodeAt(i);
+  const u32 = (i: number) => (u8(i) | (u8(i + 1) << 8) | (u8(i + 2) << 16) | (u8(i + 3) << 24)) >>> 0;
+  const decoded = (ct.length / 4) * 3 - (ct.endsWith('==') ? 2 : ct.endsWith('=') ? 1 : 0);
+  return u8(0) === 0x5e && u8(1) === 0xa1 && u8(2) === 16 && u8(3) === 4 && u8(4) === 1 && u8(5) === 2
+    && u8(6) === 0 && u8(7) === 0 && u32(8) === decoded && u32(12) === 0;
 }

@@ -34,12 +34,12 @@
     <section aria-labelledby="out-h" class="col">
       <h2 id="out-h">What left this browser</h2>
       <p id="proof" class="proof" aria-live="polite">Nothing has been sent yet.</p>
-      <ol id="log" class="log"></ol>
+      <ol id="log" class="log" tabindex="0" aria-labelledby="out-h"></ol>
     </section>
   </main>
   <footer class="limits">
     <h2>What this does not protect against</h2>
-    <p>In scope: an honest-but-curious server and its logs, a network observer of request bodies, and a buggy client code path trying to send a field outside the contract. Out of scope: a compromised browser or extension, WebRTC or DNS side channels, traffic analysis of request sizes and timing, a malicious server returning wrong results, re-identification from the bands themselves when combined with outside data, and model privacy: the encrypted score reveals each feature's contribution, so a user can recover the server's weights. The encrypted request is about 435 KB against under 1 KB for bands, and the page's content security policy allows eval because the encryption library needs it (network access is still same-origin only). All data here is synthetic.</p>
+    <p>In scope: an honest-but-curious server and its logs, a network observer of request bodies, and a buggy client code path trying to send a field outside the contract. Out of scope: a compromised browser or extension, WebRTC or DNS side channels, traffic analysis of request sizes and timing, a malicious server returning wrong results, re-identification from the bands themselves when combined with outside data, and model privacy: the encrypted score reveals each feature's contribution, so a user can recover the server's weights. The encrypted request is about 314 KB against 95 bytes for bands, and the page's content security policy allows eval because the encryption library needs it (network access is still same-origin only). All data here is synthetic.</p>
   </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>
