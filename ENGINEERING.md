@@ -127,7 +127,7 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 
 ## 7. CI / quality gates
 
-`.github/workflows/ci.yml`. Its first run on GitHub (5 Dec) failed before any job started: two `${{ }}` expressions sat inside inline `{ }` YAML mappings, which is invalid YAML. The earlier note here said "syntax-checked locally"; it had not been parsed. Fixed in block style and now checked with a YAML parser. Jobs:
+`.github/workflows/ci.yml`. Its first run on GitHub (5 Dec) failed before any job started: two `${{ }}` expressions sat inside inline `{ }` YAML mappings, which is invalid YAML. The earlier note here said "syntax-checked locally"; it had not been parsed. Fixed in block style; the next run (47509683420, on `ad24fad`) passed `check` in 20 s and `egress` in 1 min. Jobs:
 - `check`, every push and PR: frozen-lockfile install, strict `tsc` + build, all tests, `pnpm audit --audit-level high`.
 - `egress`, every push and PR: Playwright Chromium, build, harness. Fails unless 0 leaks, the control leaks everything, and all UI checks pass. Uploads the report.
 - `deep`, weekly or manual: 3 seeds × 10,000 fuzz cases, plus the benchmark (artefacts uploaded).
@@ -151,7 +151,7 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 |---|---|
 | Builds reproducibly from the lockfile | yes (`pnpm install --frozen-lockfile && pnpm build`) |
 | Tests, fuzz, e2e green locally | yes (section 5) |
-| CI | written; not yet run on GitHub |
+| CI | green on GitHub: `check` and `egress` pass on `ad24fad` (run 47509683420); `deep` runs weekly or on demand, not yet triggered |
 | Security headers | yes |
 | Input limits, DoS hardening | yes, except rate limiting |
 | Structured logging without personal data | yes (Vercel functions) |
