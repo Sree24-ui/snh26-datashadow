@@ -20,6 +20,7 @@ const rows: Row[] = [];
 const uiChecks: Record<string, boolean> = {};
 
 async function fill(page: Page, p: Record<string, string>) {
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; })); // identity fields sit in a collapsible group
   for (const [k, v] of Object.entries(p)) await page.fill(`#f-${k}`, v);
 }
 
@@ -59,11 +60,11 @@ async function main() {
             const ref = riskPlain(features({ dob: q.dob!, monthlyIncome: +q.monthlyIncome!, monthlyDebt: +q.monthlyDebt!, loanAmount: +q.loanAmount!, tenureMonths: +q.tenureMonths! }));
             scoreErr = Math.abs(shown - ref);
           } else if (wf === 'offline-then-online') {
-            await page.check('#offline'); await page.click('#run'); await page.waitForSelector('#result .result');
+            await page.check('#offline'); await page.click('#run'); await page.waitForFunction(() => document.querySelector('#result h3')?.textContent === 'Waiting for the server');
             note = 'offline: ' + (await page.textContent('#result h3'));
             const riskChip = await page.locator('.row', { hasText: 'Risk score' }).locator('.chip').textContent();
-            if (riskChip !== 'not allowed') note += ' RISK-NOT-DENIED-OFFLINE';
-            await page.uncheck('#offline'); await page.waitForFunction(() => document.querySelector('#result h3')?.textContent === 'Result', null, { timeout: 5000 });
+            if (riskChip !== 'not sent') note += ' RISK-NOT-DENIED-OFFLINE';
+            await page.uncheck('#offline'); await page.waitForFunction(() => document.querySelector('#result h3')?.textContent === 'Illustrative assessment', null, { timeout: 5000 });
             note += ' → ' + (await page.textContent('#result h3'));
           } else {
             await page.click('#run'); await page.waitForSelector('#result .result');
@@ -92,29 +93,64 @@ async function main() {
     await page.waitForSelector('#result .result'); await page.waitForSelector('[data-score]');
     check('double submit sends one bands request', posts.filter((x) => x === '/api/derived').length === 1);
     if (!uiChecks['double submit sends one bands request']) console.log('posts seen:', posts);
+    const enabled = (timeout = 5000) => page.waitForFunction(() => !(document.querySelector('#run') as HTMLButtonElement).disabled, null, { timeout });
+    const shown = async () => `${await page.textContent('#result')} ${await page.textContent('#plan')}`;
+    const garbage = (t: string) => /NaN|undefined|Infinity|557|Approved|Likely eligible/.test(t);
     await page.route('**/api/derived', (r) => r.fulfill({ status: 500, body: '{}' }));
-    await page.click('#run'); await page.waitForFunction(() => !(document.querySelector('#run') as HTMLButtonElement).disabled);
-    check('server error falls back to a provisional result, says nothing was queued, and re-enables the button',
-      (await page.textContent('#result h3')) === 'Provisional result' && /server returned an error/.test((await page.textContent('#result p')) ?? ''));
+    await page.click('#run'); await enabled();
+    check('server error shows no result and no estimate, says why, offers a retry, and re-enables the button',
+      (await page.textContent('#result h3')) === 'Result unavailable' && /returned an error \(500\)/.test(await shown())
+      && !/% a year/.test((await page.textContent('#result')) ?? '') && (await page.locator('#result button', { hasText: 'Run the check again' }).count()) === 1);
     await page.unroute('**/api/derived');
+    // Malformed 200 answers that painted ₹NaN, "undefined–undefined%" and "Likely · 557%" during the audit.
+    let malformedOk = true;
+    for (const body of ['{}', 'null', '{"eligibility":"likely","rateLow":"11","rateHigh":14}', '{"eligibility":"approved!!","rateLow":-50,"rateHigh":1}', '<html>oops</html>']) {
+      await page.route('**/api/derived', (r) => r.fulfill({ status: 200, contentType: 'application/json', body }));
+      await page.click('#run'); await enabled();
+      const t = await shown();
+      if ((await page.textContent('#result h3')) !== 'Result unavailable' || garbage(t) || !/did not match the agreed format/.test(t)) { malformedOk = false; console.log('malformed answer shown:', body, t.slice(0, 300)); }
+      await page.unroute('**/api/derived');
+    }
+    await page.route('**/api/encrypted', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ct":"AAAA","bias":"x","thresholds":[1]}' }));
+    await page.click('#run'); await enabled();
+    if ((await page.textContent('#result h3')) !== 'Result unavailable' || garbage(await shown())) malformedOk = false;
+    await page.unroute('**/api/encrypted');
+    check('malformed server answers (both endpoints) never reach the page as a result', malformedOk);
+    // A server that accepts the connection and never answers: the run must end on its own with a clear message.
+    await page.route('**/api/derived', () => { /* never fulfilled */ });
+    const t0 = Date.now(); await page.click('#run'); await enabled(15_000).catch(() => {});
+    check('a hung server ends the run within its deadline, with a message and the button back',
+      Date.now() - t0 < 12_000 && !(await page.isDisabled('#run')) && (await page.textContent('#result h3')) === 'Result unavailable' && /did not answer within 8 seconds/.test(await shown()));
+    await page.unroute('**/api/derived');
+    // The preview next to the button must be the exact body that leaves.
+    const preview = JSON.parse((await page.textContent('#preview')) ?? 'null') as unknown;
+    const sentBodies: string[] = [];
+    const onReq = (r: import('playwright').Request) => { if (new URL(r.url()).pathname === '/api/derived') sentBodies.push(r.postData() ?? ''); };
+    page.on('request', onReq);
+    await page.click('#run'); await page.waitForSelector('[data-score]'); await enabled();
+    page.off('request', onReq);
+    check('the request preview shows exactly the bands body that is sent', sentBodies.length === 1 && JSON.stringify(JSON.parse(sentBodies[0]!)) === JSON.stringify(preview));
     await page.fill('#f-tenureMonths', '7.5'); await page.click('#run');
     check('invalid input marks the field, focuses it and clears the old result',
       (await page.getAttribute('#f-tenureMonths', 'aria-invalid')) === 'true' && (await page.evaluate(() => document.activeElement?.id)) === 'f-tenureMonths' && (await page.locator('#result .result').count()) === 0);
     await page.fill('#f-tenureMonths', p.tenureMonths!); await page.fill('#f-dob', `${new Date().getFullYear() - 10}-01-01`); await page.click('#run');
     check('a ten-year-old is rejected, not scored as 18-30', (await page.getAttribute('#f-dob', 'aria-invalid')) === 'true');
     await page.fill('#f-dob', p.dob!);
-    await page.check('#offline'); await page.click('#run'); await page.waitForSelector('#result .result');
-    await page.fill('#f-loanAmount', String(Number(p.loanAmount) * 3)); await page.click('#run'); await page.waitForSelector('#result .result');
-    // Answer each queued body distinguishably, so applying the old profile's answer would show on screen.
-    const queued = JSON.parse((await page.evaluate(() => localStorage.getItem('datashadow-outbox'))) ?? '[]') as { loanBand: string }[];
-    await page.route('**/api/derived', (r) => {
-      const old = (JSON.parse(r.request().postData() ?? '{}') as { loanBand?: string }).loanBand === queued[0]?.loanBand;
-      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ eligibility: 'eligible', rateLow: old ? 21 : 8, rateHigh: old ? 22 : 9 }) });
-    });
-    await page.uncheck('#offline'); await page.waitForFunction(() => document.querySelector('#result h3')?.textContent === 'Result', null, { timeout: 5000 }).catch(() => {});
-    check('after reconnect the result belongs to the profile on screen, and the queue is empty',
-      queued.length === 2 && queued[0]!.loanBand !== queued[1]!.loanBand && (await page.textContent('#result h3')) === 'Result'
-      && /8–9% p\.a\./.test((await page.textContent('#plan')) ?? '') && (await page.evaluate(() => localStorage.getItem('datashadow-outbox'))) === '[]');
+    // Offline twice with two different profiles: only the profile on screen is queued; one request on reconnect; the risk check then runs.
+    const queue = async () => JSON.parse((await page.evaluate(() => localStorage.getItem('datashadow-outbox'))) ?? '[]') as { loanBand: string }[];
+    await page.check('#offline'); await page.click('#run'); await enabled();
+    const firstQueue = await queue();
+    const offlineHead = await page.textContent('#result h3');
+    const offlineText = (await page.textContent('#result')) ?? '';
+    await page.fill('#f-loanAmount', String(Number(p.loanAmount) * 3)); await page.click('#run'); await enabled();
+    const queued = await queue();
+    await page.route('**/api/derived', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ eligibility: 'likely', rateLow: 8, rateHigh: 9 }) }));
+    const postsBefore = posts.filter((x) => x === '/api/derived').length;
+    await page.uncheck('#offline'); await page.waitForFunction(() => document.querySelector('#result h3')?.textContent === 'Illustrative assessment', null, { timeout: 8000 }).catch(() => {});
+    check('offline is truthful, only the on-screen profile is queued, reconnect sends it once, and the waiting risk check then runs',
+      offlineHead === 'Waiting for the server' && !/% a year|₹/.test(offlineText) && firstQueue.length === 1 && queued.length === 1 && queued[0]!.loanBand !== firstQueue[0]!.loanBand
+      && posts.filter((x) => x === '/api/derived').length - postsBefore === 1 && (await page.textContent('#result h3')) === 'Illustrative assessment'
+      && /8–9% p\.a\./.test((await page.textContent('#plan')) ?? '') && (await page.locator('[data-score]').count()) === 1 && (await page.evaluate(() => localStorage.getItem('datashadow-outbox'))) === '[]');
     await ctx.close();
     }
   } finally { await browser.close(); await srv.close(); }
@@ -137,7 +173,7 @@ async function main() {
   console.log(summary);
   mkdirSync('harness/out', { recursive: true });
   writeFileSync(HOSTED ? 'harness/out/report-hosted.json' : 'harness/out/report.json', JSON.stringify({ at: new Date().toISOString(), hosted: HOSTED ?? null, serverLogsChecked: !HOSTED, summary, rows }, null, 2));
-  const pass = (HOSTED ? true : Object.values(uiChecks).length === 5 && Object.values(uiChecks).every(Boolean)) && summary.appLeakedBrowser === 0 && (summary.appLeakedServer === 0 || notMeasured(app)) && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
+  const pass = (HOSTED ? true : Object.values(uiChecks).length === 8 && Object.values(uiChecks).every(Boolean)) && summary.appLeakedBrowser === 0 && (summary.appLeakedServer === 0 || notMeasured(app)) && summary.external === 0 && summary.guardBlocked && summary.offlineRiskDenied && summary.encryptedRuns === SEEDS.length && (summary.encryptedScoreMaxAbsErr ?? 1) < 1e-4
     && summary.controlLeakedBrowser === summary.controlPlanted && summary.controlLeakedServer === summary.controlPlanted;
   console.log(pass ? 'PASS' : 'FAIL');
   process.exit(pass ? 0 : 1);

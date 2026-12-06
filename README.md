@@ -1,11 +1,13 @@
 # DataShadow Web (SNH'26, WD-03)
 
-A loan pre-check that never sees your profile. The browser classifies fields, decides where each computation runs, and the server receives only coarse bands declared in a data contract. Every byte that leaves is shown on screen and checked by an automated test.
+A loan pre-check that keeps your identity in the browser. The browser classifies fields, decides where each computation runs, and the server receives only coarse bands declared in a data contract, plus an encrypted copy of five figures it can compute on but not read. Every byte that leaves is shown on screen and checked by an automated test.
+
+The result combines three checks and the most cautious one decides: the bank policy on the bands (server), the encrypted risk score (decrypted in the browser), and affordability, repayments including the new EMI as a share of income (browser; up to 40% likely, up to 55% review, both illustrative prototype values). This is a deterministic rule-based assessment, not a validated lending model or a lender’s decision. If a check is missing, no outcome is shown. Offline, nothing is estimated: the bands request waits in a one-entry queue and is sent on reconnect. Business rules: `ENGINEERING.md` section 10.
 
 ## Run
 ```bash
 pnpm install
-pnpm test            # 41 tests: unit, server boundary, seeded property/fuzz (FUZZ_SEED / FUZZ_RUNS for deep runs)
+pnpm test            # 70 tests: unit, server boundary, seeded property/fuzz (FUZZ_SEED / FUZZ_RUNS for deep runs)
 pnpm build && pnpm serve   # http://localhost:4173 (same security headers as production, read from vercel.json)
 pnpm bench           # utility vs granularity, latency distributions and bytes, hash recoverability -> bench/out/report.json
 PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a leaky control + UI regression checks; omit PW_CHROMIUM if Playwright's own browser is installed
@@ -16,14 +18,15 @@ PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a 
 - `src/classify.ts`: schema labels plus deterministic detectors (PAN, Aadhaar with Verhoeff checksum, mobile, IFSC, pincode, email, DOB). Unknown fields are sensitive.
 - `src/planner.ts`: per computation, decides LOCAL, REMOTE_DERIVED, REMOTE_ENCRYPTED or DENY, with a reason shown in the UI.
 - `src/he.ts`, `server/encrypted.ts`: CKKS (node-seal). The browser makes the keys, encrypts normalised features, and decrypts the result. The server multiplies the ciphertext by policy weights and never holds a key.
-- `src/egress.ts`: the only code that calls `fetch`. Validates against the contract first; offline requests queue (bands only) and flush on reconnect.
+- `src/egress.ts`: the only code that calls `fetch`. Validates against the contract first, gives every request a deadline, and returns an answer only after it passes a strict shape check (`src/validate.ts`).
+- `src/decision.ts`: the one rule that turns the three checks into a result.
 - `server/handler.ts`: re-validates with the same rules and scores bands against a server-held policy table.
-- `harness/egress-test.ts`: plants synthetic identifiers, runs 4 workflows x 5 profiles in headless Chromium, and counts planted values seen in requests and in server logs. A deliberately leaky control page must leak all of them, or the test fails.
+- `harness/egress-test.ts`: plants synthetic identifiers, runs 3 app workflows plus a leaky control x 5 profiles in headless Chromium, and counts planted values seen in requests and in server logs. A deliberately leaky control page must leak all of them, or the test fails.
 
 ## Latest harness result (local, Chromium only)
-App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 5.1e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. UI regression checks (double submit, server error, invalid input, under-18 date of birth, offline then reconnect with a changed profile): 5 of 5. Run on 5 Dec; committed output: `harness/evidence/2026-12-05-local.json` (each run writes `harness/out/report.json`).
+App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 7.3e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. UI regression checks (double submit, server error, malformed answers from both endpoints, hung server, request preview equals sent body, invalid input, ten-year-old date of birth, offline then reconnect): 8 of 8. Run on 5 Dec on the product-transformation build (local only); output: `harness/evidence/2026-12-05-local-transformation.json` (each run writes `harness/out/report.json`).
 
-**Hosted browser run** (Vercel preview deployment, same Chromium, 2 Dec, before the changes in `ENGINEERING.md`; this browser run has not been repeated on the current version, see the production check under Limits): 0 of 165 planted values appeared in any browser request, 0 external requests, guard blocked 5 of 5, encrypted score within 6.1e-9 of plaintext in 5 of 5, risk refused offline; the local leaky control still leaked 55 of 55. Server logs are not readable on Vercel, so the server-side leak count is not checked in this run (the local run covers it). Run it with `vercel env run -- sh -c 'HARNESS_URL=<preview-url> npx tsx harness/egress-test.ts'`; output goes to `harness/out/report-hosted.json`.
+**Hosted browser run** (Vercel preview deployment, same Chromium, 2 Dec, an older version; the production run on 5 Dec is under Limits, and neither covers the product-transformation build): 0 of 165 planted values appeared in any browser request, 0 external requests, guard blocked 5 of 5, encrypted score within 6.1e-9 of plaintext in 5 of 5, risk refused offline; the local leaky control still leaked 55 of 55. Server logs are not readable on Vercel, so the server-side leak count is not checked in this run (the local run covers it). Run it with `vercel env run -- sh -c 'HARNESS_URL=<preview-url> npx tsx harness/egress-test.ts'`; output goes to `harness/out/report-hosted.json`.
 
 ## Benchmarks (local, `pnpm bench`, synthetic data, 60,000 profiles)
 Numbers below are from one laptop; latency varies by a few ms per run, the utility table is deterministic. Raw output: `bench/out/report.json`; the runs quoted here are kept in `bench/out/evidence/2026-12-05-tenure-band-run{1,2,3}.json`.
@@ -58,7 +61,7 @@ Earlier versions used the CKKS modulus chain 60/40/40/60. One multiply by plaint
 **Why not just hash the identifiers?** Unsalted SHA-256 measured at 1.2 to 1.7 million hashes per second on one thread. A hashed pincode was recovered in about 0.25 s and a hashed date of birth in about 0.02 s (both searched for real). Extrapolating from that rate, not measured: worst case under an hour for an Indian mobile number, about half a day for an Aadhaar number, and 500–700 hours for a PAN, on one CPU thread (the rate varied from 1.2 to 1.7 million per second across runs). A GPU is far faster and was not measured.
 
 ## Limits
-- Production check on 5 Dec, on the deployment of merge commit `34ea083` (`npx tsx bench/hosted.mts <url>`, requests through `vercel curl`): 8 of 8 encrypted round trips decrypted to the plaintext score; a garbage ciphertext, an extra field, the old `tenureMonths` body and a zstd bomb were all refused with 422; the bands body with `tenureBand` got 200; all security headers present. Output: `bench/out/evidence/2026-12-05-production.txt`. The browser harness was not run against production, and whether the site is reachable without a Vercel login was not checked.
+- Production check on 5 Dec, on the deployment of merge commit `34ea083` (`npx tsx bench/hosted.mts <url>`, requests through `vercel curl`): 8 of 8 encrypted round trips decrypted to the plaintext score; a garbage ciphertext, an extra field, the old `tenureMonths` body and a zstd bomb were all refused with 422; the bands body with `tenureBand` got 200; all security headers present. Output: `bench/out/evidence/2026-12-05-production.txt`. Later that day the browser harness passed against production `9915c37` (0 of 165 in browser requests; `harness/evidence/2026-12-05-production-oau4us38b.json`). Every production URL requires a Vercel login. The product-transformation changes (`ENGINEERING.md` section 10) are not deployed and have been tested locally only.
 - Relative imports carry `.js` extensions because Vercel runs the API functions as Node ES modules.
 - Encrypted path costs about 3,300x the bytes of the bands request, and the client learns per-feature contributions, so the server's weights are not private.
 - The CSP includes `unsafe-eval` and `wasm-unsafe-eval` because node-seal needs them (tested: without `unsafe-eval` the encrypted path never completes in Chromium); `connect-src 'self'` still limits network access to the same origin.
@@ -66,4 +69,4 @@ Earlier versions used the CKKS modulus chain 60/40/40/60. One multiply by plaint
 - Linear functions only, no result integrity. See the in-app limits section for the full threat model.
 
 ## Disclosure
-Built with Claude Code (AI-assisted). Third party: node-seal 5.1.7 / Microsoft SEAL (MIT), Vite, TypeScript, Vitest, tsx, Playwright (test only), Geist and Geist Mono fonts (SIL OFL, self-hosted). All data is synthetic.
+Built with Claude Code (AI-assisted). Third party: node-seal 5.1.7 / Microsoft SEAL (MIT), Vite, TypeScript, Vitest, tsx, Playwright (test only). No web fonts are bundled: the type stacks name Davinci and Helvetica Now and fall back to Georgia and Helvetica Neue/Arial, because those faces are not licensed for this repo. All data is synthetic.

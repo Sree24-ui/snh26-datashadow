@@ -1,0 +1,49 @@
+/*
+ * DataShadow design tokens: the single source of truth. style.css uses only these variables.
+ * Tailwind is not installed in this project (Vite + plain CSS), so the supplied @theme block is expressed as
+ * CSS custom properties once, here, instead of in two places (@theme and :root).
+ * Values are the ones supplied in the design brief. Contrast notes are measured (WCAG relative luminance):
+ *   ink on putty 11.8:1 · graphite on putty 4.0:1 (large text only) · graphite on bone 5.7:1 · graphite on chalk 6.0:1
+ *   paper on ink 21:1 · vellum on ink 15.0:1 · signal on bone 7.3:1, on putty 5.1:1
+ */
+:root {
+  /* colour */
+  --putty: #c4c3b6;    /* main warm canvas */
+  --ink: #000000;      /* primary text, dark sections, borders */
+  --bone: #e7e5e4;     /* cards and secondary surfaces */
+  --chalk: #ebebeb;    /* light sections and footer */
+  --vellum: #dfdcd5;   /* hairlines and separators */
+  --graphite: #595855; /* secondary text on bone/chalk only (fails 4.5:1 on putty) */
+  --ash: #808080;      /* placeholder backgrounds only */
+  --paper: #ffffff;    /* reverse text, dark-section accents */
+  /* the one semantic colour: errors and refusals, always paired with a text label or symbol */
+  --signal: #8c1d18;
+  --signal-d: #ff8a80; /* signal on ink: 8.6:1 */
+  /* flow colours: one meaning each, always with a text label (PRODUCT.md). Light-surface values ≥4.95:1 on putty, ≥7:1 on bone; -d variants ≥9.2:1 on ink */
+  --flow-local: #0e5524;     --flow-local-d: #5fd38a;     /* stays in this browser */
+  --flow-ranges: #0a4a8f;    --flow-ranges-d: #7cb8ff;    /* sent as ranges */
+  --flow-encrypted: #522c9a; --flow-encrypted-d: #b99cff; /* sent encrypted */
+
+  /* type */
+  --font-display: "Davinci", Georgia, "Times New Roman", serif;
+  --font-sans: "Helvetica Now", "Helvetica Neue", Helvetica, Inter, Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-body: 15px;   --lh-body: 1.5;
+  --text-sub: 22px;    --lh-sub: 1.33;
+  --text-h-sm: 26px;   --lh-h-sm: 1.33;
+  --text-h: 43px;      --lh-h: 1.1;
+  --text-h-lg: 52px;   --lh-h-lg: 1;
+  --text-small: 13px;  /* captions, tags; never body copy */
+
+  /* spacing: 4px base, the supplied scale */
+  --s-1: 4px; --s-4: 16px; --s-5: 20px; --s-7: 28px; --s-8: 32px; --s-9: 36px; --s-10: 40px;
+  --s-13: 52px; --s-15: 60px; --s-24: 96px; --s-42: 168px;
+  --section-gap: 80px; --card-pad: 24px; --gap-el: 6px;
+
+  /* radii */
+  --r-card: 9px; --r-link: 2px; --r-button: 28.8px;
+
+  --measure: 64ch;
+  --page: 1240px;
+  color-scheme: light;
+}

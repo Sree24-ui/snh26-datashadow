@@ -86,9 +86,9 @@ describe('planner', () => {
     expect(plan(by('kyc-lookup'), { online: true }).where).toBe('DENY');
     for (const c of COMPUTATIONS) expect(plan(c, { online: true }).reason.length).toBeGreaterThan(10);
   });
-  it('falls back to a provisional local result offline, and says so', () => {
+  it('queues the policy request offline instead of estimating it locally', () => {
     const d = plan(by('eligibility'), { online: false });
-    expect(d.where).toBe('LOCAL'); expect(d.fallback).toBe('LOCAL_PROVISIONAL');
+    expect(d.where).toBe('QUEUED'); // no fabricated local estimate: the policy is the server's
   });
   it('still denies the non-derivable computation offline (no silent downgrade to sending)', () => {
     expect(plan(by('kyc-lookup'), { online: false }).where).toBe('DENY');

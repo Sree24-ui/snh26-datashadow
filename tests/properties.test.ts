@@ -120,6 +120,8 @@ describe('planner (properties)', () => {
       if (d.where === 'REMOTE_DERIVED') expect(c.derivable).toBe(true);
       if (d.where === 'REMOTE_ENCRYPTED') expect(c.linear && ctx.he && !c.derivable).toBe(true);
       if (!c.serverOnlyPolicy) expect(d.where).toBe('LOCAL');
+      if (c.serverOnlyPolicy) expect(d.where).not.toBe('LOCAL'); // server policy is never faked with a local estimate
+      if (d.where === 'QUEUED') expect(ctx.online).toBe(false);
     });
   });
 });
