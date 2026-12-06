@@ -1,0 +1,8 @@
+30c30
+<   if (HOSTED && !TOKEN) throw new Error('hosted run needs VERCEL_OIDC_TOKEN (run via `vercel env run --`)');
+---
+>   // public run: no token required
+41c41
+<         if (base === HOSTED) await ctx.route(`${HOSTED}/**`, (r) => r.continue({ headers: { ...r.request().headers(), 'x-vercel-trusted-oidc-idp-token': TOKEN! } }));
+---
+>         if (TOKEN && base === HOSTED) await ctx.route(`${HOSTED}/**`, (r) => r.continue({ headers: { ...r.request().headers(), 'x-vercel-trusted-oidc-idp-token': TOKEN! } }));
