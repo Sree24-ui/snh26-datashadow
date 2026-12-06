@@ -4,7 +4,7 @@ One file for the baseline, every change, and the evidence behind it. Numbers com
 
 ## 1. Baseline (before any change)
 
-Commit `8bdd3cd` on `main`, tagged `baseline-2026-12-04`. All work is on branch `hardening/operational-excellence`; `main` is untouched.
+Commit `8bdd3cd` on `main`, tagged `baseline-2026-12-04`. The hardening work was done on branch `hardening/operational-excellence` and merged into `main` (`34ea083`). The product transformation (section 10) is on local branch `feature/product-transformation`, not merged, pushed or deployed.
 
 | Check | Command | Result |
 |---|---|---|
@@ -29,7 +29,7 @@ Source: official problem statement, captured 2026-10-12 (`~/snh26-preparation/01
 | Automatic execution decisions | `src/planner.ts` decides per computation from contract labels and context, with a reason | `tests/core.test.ts` planner; property "never routes sensitive input where the policy forbids, never remote offline" |
 | Data minimization | bands only, exact keys enforced by the shared validator on both ends; detectors as defence in depth | contract property tests; server 422 tests; harness |
 | Functional results without raw transmission | result card from server bands + local exact EMI; encrypted score decrypted only in the browser | harness: result rendered, 0 leaks; bench: label agreement 200 / 200 |
-| (challenge) restricted connectivity | planner falls back to a provisional local result, bands queued in an outbox, flushed on reconnect | harness `offline-then-online` and UI check "after reconnect the result belongs to the profile on screen" |
+| (challenge) restricted connectivity | planner marks server-policy work QUEUED (no local estimate is shown); the on-screen profile's bands wait in a one-slot outbox and are sent on reconnect, then the waiting encrypted check runs | harness `offline-then-online` and UI check "after reconnect the result belongs to the profile on screen" |
 
 ## 3. What changed, and why (in commit order)
 
@@ -94,12 +94,13 @@ Threat model (unchanged, also shown in the app): an honest-but-curious server an
 | Suite | Command | Count | Notes |
 |---|---|---|---|
 | Unit | `pnpm test` | 16 | detectors, bands, contract, planner, scoring |
+| Result rule, response parsing, deadlines, audit regressions | `pnpm test` | 29 | audit contradiction cases, 20,000-profile invariant, every part combination, boundaries, 13 malformed answers, timeout/5xx/offline (section 10) |
 | Encrypted path | `pnpm test` | 5 | round trip, garbage rejected, ciphertext uniqueness, WASM heap leak regression, health check under a burst |
 | Server boundary | `pnpm test` | 6 | ReDoS bound, 413, 405, abort, traversal, headers |
 | Single egress point | `pnpm test` | 1 | static check that only `src/egress.ts` calls a network API |
-| Property / fuzz | `pnpm test` (default depth) | 13 | seeded; `FUZZ_SEED`, `FUZZ_RUNS` |
+| Property / fuzz | `pnpm test` (default depth) | 13 | seeded; `FUZZ_SEED`, `FUZZ_RUNS`; planner property now also asserts server policy is never shown as a local result |
 | Deep fuzz | `FUZZ_SEED=n FUZZ_RUNS=10000 pnpm exec vitest run tests/properties.test.ts` | 13 × 3 seeds | all pass, ~20 s per seed (1,000 ciphertext mutations each) |
-| Browser end to end | `pnpm harness` | 20 workflows + 5 UI checks | leaks counted in browser requests and server bodies |
+| Browser end to end | `pnpm harness` | 20 workflows + 8 UI checks | leaks counted in browser requests and server bodies; UI checks include malformed answers, a hung server, and the request preview matching the sent body |
 
 Coverage percentages were not measured (no coverage tool installed).
 
@@ -138,12 +139,12 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 
 - **No rate limiting.** A burst of malformed ciphertexts costs about 15 ms of CPU each (refusal plus the canary check) and pushed peak RSS to about 850 MB in a tight local loop (retained memory after GC about 250 MB). Mitigation needs a platform rule, such as Vercel Firewall rate limiting, which is an account change.
 - **Silent heap corruption by an accepted ciphertext** would not trigger the canary check, which runs after refusals only. Fuzzing observed corruption only on refused loads.
-- **Production verified at the API level only.** On 5 Dec the production deployment of `34ea083` passed the hosted probe and spot checks (`bench/out/evidence/2026-12-05-production.txt`). The browser harness has not been run against it, and whether the site is reachable without a Vercel login was not checked.
+- **Production runs the pre-transformation version.** Production is `9915c37`. On 5 Dec the browser harness passed against it (0/165 in browser requests; server side not measurable on Vercel; UI checks not run hosted), through a temporary Trusted Sources rule that was removed afterwards (`harness/evidence/2026-12-05-production-oau4us38b.json`). Every URL requires a Vercel login: judges cannot open it. The section 10 changes have been tested locally only.
 - **Bands are fit to synthetic data.** (The tenure band is not fitted: it is the policy's own 240-month cut.) Utility and uniqueness numbers will differ on real applicants.
 - The encrypted path offers **no result integrity**, and the client learns the server's weights.
 - `'unsafe-eval'` remains in the CSP (required by node-seal, tested).
 - Coverage % not measured; sanitizers not run (section 5).
-- Bundle is 1.47 MB (513 kB gzip), dominated by the inlined SEAL WASM. Not optimised: no measurement shows it hurting the demo, and lazy-loading SEAL changes the CSP and loading flow close to a deadline.
+- The SEAL chunk is still 1.46 MB (507 kB gzip, inlined WASM), but since section 10 it loads after first paint; the page’s own JS is 29.9 kB (11.8 kB gzip), and an idle-time preload still fetches SEAL about 0.2 s after opening. SEAL still runs on the main thread (no Worker).
 
 ## 9. Production readiness (evidence-based)
 
@@ -157,8 +158,36 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 | Structured logging without personal data | yes (Vercel functions) |
 | Health check endpoint | no. The service is stateless; Vercel's own function health applies. Add `/api/health` if an external monitor is set up. |
 | Error tracking / alerting | no |
-| Deployed and checked | yes: production deployment of `34ea083` on 5 Dec; API probe, contract change, bomb cap and headers verified (`bench/out/evidence/2026-12-05-production.txt`); browser harness not run there |
+| Deployed and checked | production = `9915c37` (before section 10): API probe on `34ea083` (`bench/out/evidence/2026-12-05-production.txt`) and browser harness on `9915c37`; behind Vercel login |
 | Rollback | Vercel keeps immutable deployments; rollback is a promote of the previous one (not exercised) |
-| Data retention | server stores nothing; the browser keeps only the bands-only outbox in `localStorage` until it is sent |
+| Data retention | server stores nothing; the browser keeps at most one bands-only request in `localStorage` until it is sent, and clears it on page load |
 
-**Assessment:** a well-tested prototype with a verified privacy property and hardened inputs. **Not production-ready.** It lacks rate limiting, monitoring and alerting, a browser-level leak check against production, and real-data calibration of the bands.
+**Assessment:** a well-tested prototype with a verified privacy property and hardened inputs. **Not production-ready.** It lacks rate limiting, monitoring and alerting, public access, result integrity, and real-data calibration of the bands.
+
+## 10. Product transformation (branch `feature/product-transformation`, local only)
+
+Driven by the 5 Dec audit (`audit-2026-12-05/`). Correctness first, then the interface. Full write-up: `transformation-2026-12-05/DATASHADOW-PRODUCT-TRANSFORMATION-REPORT.md`.
+
+**One result rule** (`src/decision.ts`). The page used to show the band policy's eligibility and the encrypted risk label side by side; they come from different models and contradicted each other for about 4.6% of synthetic profiles, and the policy ignores the new loan's EMI (a profile could read "Likely" next to repayments of 120% of income). Now three parts feed one outcome and the most cautious decides:
+
+| Part | Where | likely | review | unlikely |
+|---|---|---|---|---|
+| Bank policy | server, on bands | table says likely | review | unlikely |
+| Risk score | server on ciphertext, decrypted here | score < 0.5 | < 1.2 | ≥ 1.2 |
+| Affordability (FOIR) | here, exact figures | (EMI + repayments)/income ≤ 40% | ≤ 55% | > 55% |
+
+Edges belong to the milder class. If the policy or risk part is missing, there is no outcome: each part shows its own state (queued, waiting, failed). The FOIR limits are illustrative, like the rest of the policy. Tests: the two audit cases, a 20,000-profile invariant (outcome never milder than any part), every part combination, boundaries.
+
+**Answers are checked before use** (`parseDerivedResponse`, `parseEncryptedResponse` in `src/validate.ts`, applied inside `send()`): exact keys, enum values, finite rates in 0.1–36%, ordered, ciphertext shape and SEAL header, finite bias, two increasing thresholds. The decrypted contributions must be finite and below 1e5 in size (honest ones are below 3e4). A rejected answer is logged as "answer rejected" and shown as "Result unavailable" with a retry button. This removes "₹NaN", "undefined–undefined%" and "Likely · 557%".
+
+**Every request has a deadline** (`AbortSignal.timeout`: 8 s for bands, 20 s for the ciphertext), covering the body read too. A timeout is reported as "did not answer within N seconds"; it is not queued, because the body may have arrived.
+
+**Offline is truthful.** The constant "provisional estimate" (`{review, 11–14%}` for every profile) is gone. Offline, the planner marks the policy QUEUED and the risk check waits; the page says "No result yet" and estimates nothing. The outbox holds one entry (the profile on screen), so reconnecting sends one request, not every stale and duplicate profile; after it answers, the waiting encrypted check runs (before, it never retried). The outbox is cleared on page load, because an answer for a profile no longer on screen has nowhere to go.
+
+**Smaller fixes.** Age is computed on the local calendar date (UTC was a day behind in IST before 05:30). Runtime failures have their own "failed" state, no longer the planner's "not allowed" chip, and internal error text goes to the console, not the page. Blank identity fields read "not given", not "invalid". A failed key-pair creation is no longer cached.
+
+**Interface.** Rebuilt on the supplied design tokens (`src/theme.css`, the only place colours, type, spacing and radii are defined; Tailwind is not installed, so they are CSS custom properties rather than an `@theme` block). Hero with a "what leaves this browser" summary before any input; grouped form (identity documents collapsed and optional); an ink "Before you send" panel beside the submit button with a live preview of the exact bands body (the harness asserts it equals the body sent) and the request inspector; result card with the outcome, next step and the three parts; "where each part ran"; an ink "how it works" section; plain-language limits. Fonts: Davinci and Helvetica Now are not in the repo and were not added (licensing), so the stacks fall back to Georgia and Helvetica Neue/Arial; the Geist packages were removed.
+
+**Journey map** (`src/journey.ts`, direction in `PRODUCT.md`). The fixed "what leaves this browser" byte figures were replaced by a live transit map in two planes (this browser / bank server, split by the privacy boundary): green ends inside the browser, blue carries the five ranges to the bank policy, purple carries the sealed ciphertext to blind compute and back. Every station state is derived from the run (`policy`, `risk`, a display-only `riskStep`) and sizes come only from requests the egress log recorded as sent; a packet animates once per real request and waits at the server while the request is in flight. Offline closes gates at the boundary; `prefers-reduced-motion` gets static states. The page now re-renders as each request settles rather than when both have, so the slower check no longer hides an answer that has already arrived. Flow colours are tokens in `theme.css` (light values ≥4.95:1 on putty, dark variants ≥9.2:1 on ink). Render-blocking JS after this change: 42.3 kB (15.9 kB gzip).
+
+**Performance.** SEAL is loaded with `import()` after first paint: render-blocking JS went from 1,474 kB (514 kB gzip) to 29.9 kB (11.8 kB gzip). The SEAL chunk (1,456 kB, 507 kB gzip) is not render-blocking, but an idle-time preload fetches it within about 0.2 s of opening, so a full visit still downloads about 1.5 MB of JS. Measured in Chromium on localhost: first check 70–98 ms with the preload, 276–296 ms without it, 25–30 ms after that (`transformation-2026-12-05/verification/perf-first-use.json`). Encrypted path unchanged: total p50 13.2 ms in a fresh run (`bench/out/evidence/2026-12-05-transformation.json`), inside the earlier 12.1–13.4 ms range.

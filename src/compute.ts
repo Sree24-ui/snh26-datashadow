@@ -17,12 +17,11 @@ export function dtiBand(income: number, debt: number): DerivedRequest['dtiBand']
 export function incomeBand(income: number): DerivedRequest['incomeBand'] {
   return pick(BANDS.incomeBand, idx(income, EDGES.income));
 }
-/** Completed years of age. */
+/** Completed years of age on the user's local calendar date (a UTC date was a day behind in IST before 05:30). */
 export const ageYears = (dob: string, now: Date) => {
-  const b = new Date(dob);
-  let a = now.getUTCFullYear() - b.getUTCFullYear();
-  if (now.getUTCMonth() < b.getUTCMonth() || (now.getUTCMonth() === b.getUTCMonth() && now.getUTCDate() < b.getUTCDate())) a--;
-  return a;
+  const [y, m, d] = dob.split('-').map(Number) as [number, number, number];
+  const a = now.getFullYear() - y;
+  return now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d) ? a - 1 : a;
 };
 export function ageBand(dob: string, now: Date): DerivedRequest['ageBand'] {
   return pick(BANDS.ageBand, idx(ageYears(dob, now), EDGES.age));

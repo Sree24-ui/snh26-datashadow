@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T07:24:34.184Z",
+  "generated": "2026-12-05T13:20:58.503Z",
   "utility": {
     "n": 60000,
     "labelBalance": {
@@ -95,14 +95,14 @@
     "derived": {
       "roundTrip": {
         "n": 1000,
-        "min": 0.1,
-        "p50": 0.16,
-        "p90": 0.31,
-        "p95": 0.34,
-        "p99": 0.45,
-        "max": 2.36,
-        "mean": 0.19,
-        "sd": 0.14
+        "min": 0.11,
+        "p50": 0.17,
+        "p90": 0.28,
+        "p95": 0.33,
+        "p99": 0.46,
+        "max": 2.29,
+        "mean": 0.2,
+        "sd": 0.15
       },
       "warmup": 20,
       "requestBytes": 95,
@@ -110,103 +110,103 @@
     },
     "encrypted": {
       "coldStart": {
-        "sealInitMs": 175.7,
-        "keygenMs": 5.88
+        "sealInitMs": 177.91,
+        "keygenMs": 5.92
       },
       "warmup": 20,
       "encrypt": {
         "n": 200,
-        "min": 4.15,
-        "p50": 4.29,
-        "p90": 4.7,
-        "p95": 5.23,
-        "p99": 6.62,
-        "max": 13.04,
-        "mean": 4.51,
-        "sd": 0.95
+        "min": 4.16,
+        "p50": 4.5,
+        "p90": 5.79,
+        "p95": 6.61,
+        "p99": 8.27,
+        "max": 14.89,
+        "mean": 4.86,
+        "sd": 1.12
       },
       "roundTrip": {
         "n": 200,
-        "min": 5.85,
-        "p50": 6.38,
-        "p90": 8.01,
-        "p95": 9.01,
-        "p99": 11.39,
-        "max": 11.91,
-        "mean": 6.81,
-        "sd": 1.07
+        "min": 5.96,
+        "p50": 7.08,
+        "p90": 9.52,
+        "p95": 10.11,
+        "p99": 14.52,
+        "max": 18.38,
+        "mean": 7.63,
+        "sd": 1.81
       },
       "decrypt": {
         "n": 200,
         "min": 1.28,
-        "p50": 1.33,
-        "p90": 1.5,
-        "p95": 1.78,
-        "p99": 2.58,
-        "max": 3.45,
-        "mean": 1.4,
-        "sd": 0.26
+        "p50": 1.42,
+        "p90": 1.91,
+        "p95": 2.81,
+        "p99": 4.34,
+        "max": 6.75,
+        "mean": 1.61,
+        "sd": 0.62
       },
       "total": {
         "n": 200,
-        "min": 11.32,
-        "p50": 12.08,
-        "p90": 14.29,
-        "p95": 15.63,
-        "p99": 18.9,
-        "max": 24.39,
-        "mean": 12.72,
-        "sd": 1.73
+        "min": 11.5,
+        "p50": 13.21,
+        "p90": 17.16,
+        "p95": 19.24,
+        "p99": 21.99,
+        "max": 34.34,
+        "mean": 14.1,
+        "sd": 2.83
       },
-      "requestBytes": 313773,
+      "requestBytes": 313897,
       "responseBytes": 174979,
-      "requestGzipBytes": 236880,
-      "responseGzipBytes": 132398,
-      "bytesRatioVsBands": 3303,
-      "maxAbsScoreErr": 8.95472290762811e-9,
+      "requestGzipBytes": 236940,
+      "responseGzipBytes": 132381,
+      "bytesRatioVsBands": 3304,
+      "maxAbsScoreErr": 1.772847002534661e-8,
       "labelAgreement": 1
     },
     "concurrency": [
       {
         "inFlight": 1,
-        "wallMs": 33.64,
+        "wallMs": 6.75,
         "perRequest": {
           "n": 1,
-          "min": 33.52,
-          "p50": 33.52,
-          "p90": 33.52,
-          "p95": 33.52,
-          "max": 33.52,
-          "mean": 33.52,
+          "min": 6.65,
+          "p50": 6.65,
+          "p90": 6.65,
+          "p95": 6.65,
+          "max": 6.65,
+          "mean": 6.65,
           "sd": 0
         }
       },
       {
         "inFlight": 4,
-        "wallMs": 54.53,
+        "wallMs": 34.05,
         "perRequest": {
           "n": 4,
-          "min": 31.87,
-          "p50": 36.09,
-          "p90": 43.17,
-          "p95": 43.17,
-          "max": 43.17,
-          "mean": 36.96,
-          "sd": 4.66
+          "min": 8.49,
+          "p50": 16.52,
+          "p90": 33.35,
+          "p95": 33.35,
+          "max": 33.35,
+          "mean": 20.75,
+          "sd": 10.68
         }
       },
       {
         "inFlight": 16,
-        "wallMs": 127.69,
+        "wallMs": 159.39,
         "perRequest": {
           "n": 16,
-          "min": 40.9,
-          "p50": 73,
-          "p90": 120.47,
-          "p95": 126.39,
-          "max": 126.39,
-          "mean": 76.96,
-          "sd": 29.93
+          "min": 43.29,
+          "p50": 79.67,
+          "p90": 142.21,
+          "p95": 154.35,
+          "max": 154.35,
+          "mean": 86.41,
+          "sd": 36.79
         }
       }
     ],
@@ -214,29 +214,29 @@
   },
   "hashing": {
     "note": "unsalted SHA-256, single thread, this machine. Extrapolated rows are space/rate, not measured searches.",
-    "measuredHashesPerSec": 1609664,
+    "measuredHashesPerSec": 1280705,
     "recovered": {
       "pincode": {
         "candidates": 900000,
-        "seconds": 0.241
+        "seconds": 0.235
       },
       "dob": {
         "candidates": 22280,
-        "seconds": 0.015
+        "seconds": 0.026
       }
     },
     "extrapolated": {
       "Indian mobile (6-9 + 9 digits)": {
         "space": 4000000000,
-        "worstCaseHours": 0.69
+        "worstCaseHours": 0.87
       },
       "Aadhaar (first digit 2-9, check digit derived)": {
         "space": 80000000000,
-        "worstCaseHours": 13.81
+        "worstCaseHours": 17.35
       },
       "PAN (AAAAA9999A)": {
         "space": 3089157760000,
-        "worstCaseHours": 533.09
+        "worstCaseHours": 670.02
       }
     }
   }

@@ -4,42 +4,153 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'" />
-  <title>DataShadow — a loan pre-check that never sees your profile</title>
-  <meta name="description" content="Browser-first loan pre-check. Your profile is classified and computed on here; the server only receives coarse bands, and you can watch every byte that leaves." />
+  <link rel="icon" href="data:," /><!-- no icon file: stops the browser requesting /favicon.ico (404) -->
+  <title>DataShadow — a private loan pre-check</title>
+  <meta name="description" content="Check loan eligibility without handing over your identity. PAN, Aadhaar and contact details stay in your browser; the lender sees coarse ranges and an encrypted copy of your figures." />
 </head>
 <body>
-  <a class="skip" href="#plan-h">Skip to results</a>
-  <header class="bar">
-    <div>
-      <h1>DataShadow</h1>
-      <p class="tag">A loan pre-check that never sees your profile.</p>
+  <a class="skip" href="#check">Skip to the check</a>
+  <header class="top">
+    <div class="wrap register"><span>Prototype · illustrative assessments · synthetic data</span><span class="reg-id">SNH’26 WD-03</span></div>
+    <div class="wrap top-in">
+      <a class="mark" href="#">DataShadow</a>
+      <nav aria-label="Sections">
+        <a href="#check">Check</a>
+        <a href="#journey">Journey</a>
+        <a href="#how">How it works</a>
+        <a href="#limits">Limits</a>
+      </nav>
+      <label class="switch"><input type="checkbox" id="offline" role="switch" /><span class="wide">Simulate offline</span><span class="narrow">Offline</span></label>
     </div>
-    <label class="switch"><input type="checkbox" id="offline" role="switch" /><span>Simulate offline</span></label>
   </header>
-  <main class="grid">
-    <section aria-labelledby="profile-h" class="col">
-      <h2 id="profile-h">Your profile <small>stays in this browser</small></h2>
-      <form id="profile" novalidate></form>
-      <div class="actions">
-        <button type="button" id="load" class="btn">Load synthetic profile</button>
-        <button type="submit" form="profile" id="run" class="btn primary">Check eligibility</button>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-h">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow">Loan pre-assessment prototype</p>
+          <h1 id="hero-h">A loan <span class="nowrap">pre-assessment</span> that keeps your identity in your browser.</h1>
+          <p class="lede">Your PAN, Aadhaar, name and contact details never leave this browser. The server sees five broad ranges, plus an encrypted copy of your figures that it can calculate with but cannot read. The answer is an illustrative, rule-based assessment, not a lender’s decision.</p>
+          <div class="cta">
+            <a class="pill" href="#check">Start the check</a>
+            <a class="text-link" href="#how">How the encryption works</a>
+          </div>
+        </div>
+        <figure class="brand" aria-labelledby="brand-c">
+          <svg viewBox="0 0 420 300" class="brand-svg" aria-hidden="true" focusable="false">
+            <rect class="b-srv" x="250" y="0" width="170" height="300" rx="0"/>
+            <line class="b-seam" x1="250" y1="0" x2="250" y2="300"/>
+            <path class="b-line g" d="M54 70 H190"/><line class="b-buf" x1="196" y1="54" x2="196" y2="86"/>
+            <path class="b-line bl" d="M54 150 H250"/><path class="b-line bl d" d="M250 150 H350" stroke-linecap="butt"/>
+            <path class="b-line pu" d="M54 230 H250"/><path class="b-line pu d" d="M250 230 H380" stroke-linecap="butt"/>
+            <rect class="b-hub" x="30" y="44" width="34" height="212" rx="17"/>
+            <circle class="b-stop" cx="350" cy="150" r="9"/><circle class="b-stop" cx="380" cy="230" r="9"/>
+            <g transform="translate(300 230)"><rect x="-14" y="-14" width="28" height="28" rx="6" class="b-pk"/><circle r="6" class="b-seal"/></g>
+            <text class="b-t" x="262" y="24">SERVER</text><text class="b-t ink" x="80" y="24">THIS BROWSER</text>
+          </svg>
+          <figcaption id="brand-c">
+            <span class="leg g"><i></i><b>Stays here.</b> Name, PAN, Aadhaar and contact details end inside this browser.</span>
+            <span class="leg bl"><i></i><b>Sent as ranges.</b> Five broad labels the bank can read, such as “55–85k”.</span>
+            <span class="leg pu"><i></i><b>Sent sealed.</b> Your exact figures, encrypted with a key only this page holds.</span>
+          </figcaption>
+        </figure>
       </div>
-      <p id="form-error" class="error" role="alert" hidden></p>
     </section>
-    <section aria-labelledby="plan-h" class="col">
-      <h2 id="plan-h">Where each computation ran</h2>
-      <div id="plan"><p class="empty">Load a profile and run the check. Each computation is assigned to the browser or the server, with the reason.</p></div>
-      <div id="result" aria-live="polite"></div>
+
+    <section id="check" class="check" aria-labelledby="check-h" tabindex="-1">
+      <div class="wrap">
+        <div class="sec-row"><h2 id="check-h">Your details</h2><span class="sec-no" aria-hidden="true">01</span></div>
+        <div class="section-head">
+          <p>Five figures decide the assessment. Identity details are optional: add them to see that they are recognised and refused at the boundary.</p>
+          <div class="head-side">
+            <div class="head-act">
+              <button type="button" id="load" class="ghost">Use a sample profile</button>
+              <button type="submit" form="profile" id="run-top" class="ghost narrow-only">Run the private check</button>
+            </div>
+            <p class="send-note narrow-only">Sends 5 ranges and 1 encrypted copy, never your name or ID numbers. <a class="text-link" href="#send-h">See the exact request</a></p>
+          </div>
+        </div>
+        <div class="check-grid">
+          <form id="profile" novalidate></form>
+          <aside class="send" aria-labelledby="send-h">
+            <h3 id="send-h">Before you send</h3>
+            <ul class="send-list">
+              <li class="bl"><b>5</b><span>ranges the bank can read · <span id="m-ranges">size shown once the five figures are filled in</span></span></li>
+              <li class="pu"><b>1</b><span>sealed copy of your five figures, unreadable to the server · typically about 314 KB (illustrative until it is sent and measured)</span></li>
+              <li class="g"><b>7</b><span>identifiers that never leave: name, PAN, Aadhaar, mobile, email, IFSC, pincode</span></li>
+            </ul>
+            <details class="preview" id="preview-box" open>
+              <summary class="preview-h" id="preview-h">The ranges request, exactly as it will be sent</summary>
+              <pre id="preview" aria-labelledby="preview-h">Fill in the five required figures to see it.</pre>
+            </details>
+            <div class="actions">
+              <button type="submit" form="profile" id="run" class="pill">Run the private check</button>
+            </div>
+            <p id="form-error" class="error" role="alert" hidden></p>
+            <p id="proof" class="proof" aria-live="polite">Nothing has been sent yet.</p>
+            <details id="inspector" class="inspector">
+              <summary>Inspect every request <span id="req-count" class="count">0</span></summary>
+              <ol id="log" class="log" tabindex="0" aria-label="Requests that left this browser"></ol>
+            </details>
+          </aside>
+        </div>
+      </div>
     </section>
-    <section aria-labelledby="out-h" class="col">
-      <h2 id="out-h">What left this browser</h2>
-      <p id="proof" class="proof" aria-live="polite">Nothing has been sent yet.</p>
-      <ol id="log" class="log" tabindex="0" aria-labelledby="out-h"></ol>
+
+    <section id="journey" class="journey" aria-labelledby="journey-h" tabindex="-1">
+      <div class="wrap">
+        <div class="sec-row"><h2 id="journey-h">The journey</h2><span class="sec-no" aria-hidden="true">02</span></div>
+        <p class="journey-lede">Every check follows this map. Green ends inside your browser. Blue crosses the boundary as five ranges. Purple crosses as a sealed packet the server can compute with but cannot open. The stations light up from the real run, and sizes appear only once they are measured.</p>
+        <div class="journey-grid">
+          <div id="map" class="map" aria-hidden="true"></div>
+          <ol id="board" class="board" aria-label="Where each part of the check is now"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="outcome" aria-labelledby="result-h">
+      <div class="wrap">
+        <div class="sec-row"><h2 id="result-h" tabindex="-1">Your result</h2><span class="sec-no" aria-hidden="true">03</span></div>
+        <div class="outcome-grid">
+          <div id="result" aria-live="polite"><p class="empty">Run the check to see your result here.</p></div>
+          <div>
+            <h3 id="plan-h" class="col-head">Where each part ran</h3>
+            <div id="plan"><p class="empty">Each computation is placed in this browser or on the server, with the reason.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-h">
+      <div class="wrap">
+        <div class="sec-row"><h2 id="how-h">How the encrypted check works</h2><span class="sec-no" aria-hidden="true">04</span></div>
+        <ol class="steps">
+          <li><b>A key is made here.</b> <span>When you run the check, this page creates a key pair. The secret key never leaves the page.</span></li>
+          <li><b>Five figures are locked.</b> <span>Income, repayments, loan, age and tenure are encrypted together into one block of about 314 KB.</span></li>
+          <li><b>The server computes blind.</b> <span>It multiplies the locked figures by its risk weights. Without the key it cannot read the figures or the answer.</span></li>
+          <li><b>The answer is unlocked here.</b> <span>This page decrypts the result and adds it up. The server never sees your score.</span></li>
+        </ol>
+        <details class="tech">
+          <summary>Technical detail</summary>
+          <p>CKKS homomorphic encryption (Microsoft SEAL 4.1 via node-seal): ring dimension 8192, coefficient modulus 60/40/60 bits, scale 2<sup>40</sup>, 128-bit security parameters. The server performs one multiplication by plaintext weights and one rescale: this is levelled encryption for a linear score, not general fully homomorphic computation. The ranges request is checked against a shared contract in this page and again on the server; anything outside it is refused before it is sent. The assessment is a deterministic rule over three checks, and the most cautious one decides: the bank policy on your ranges, the encrypted risk score, and affordability (repayments as a share of income, computed here, with illustrative prototype limits of 40% and 55%). It is not a validated lending model.</p>
+        </details>
+      </div>
     </section>
   </main>
-  <footer class="limits">
-    <h2>What this does not protect against</h2>
-    <p>In scope: an honest-but-curious server and its logs, a network observer of request bodies, and a buggy client code path trying to send a field outside the contract. Out of scope: a compromised browser or extension, WebRTC or DNS side channels, traffic analysis of request sizes and timing, a malicious server returning wrong results, re-identification from the bands themselves when combined with outside data, and model privacy: the encrypted score reveals each feature's contribution, so a user can recover the server's weights. The encrypted request is about 314 KB against 95 bytes for bands, and the page's content security policy allows eval because the encryption library needs it (network access is still same-origin only). All data here is synthetic.</p>
+
+  <footer id="limits" class="limits">
+    <div class="wrap limits-in">
+      <div class="sec-row"><h2 id="limits-h">What this does not protect against</h2><span class="sec-no" aria-hidden="true">05</span></div>
+      <ul>
+        <li>The assessment is a deterministic set of rules, not a validated lending model. The bank policy, the risk weights and the affordability limits (40% and 55% of income, illustrative prototype values) are fitted to synthetic data. They are not any lender’s criteria, and an assessment here is not a loan decision or approval.</li>
+        <li>The server sees your five ranges, alongside your IP address and the time of the request.</li>
+        <li>A malicious server could return a wrong result: there is no proof the calculation was done honestly. Grossly wrong answers are rejected, subtle ones are not.</li>
+        <li>Because you see how much each figure contributed, you can work out the lender’s risk weights. This protects your data, not the lender’s model.</li>
+        <li>Request sizes and timing are visible to a network observer. A compromised browser or extension can see everything you type.</li>
+        <li>The encryption library needs the page’s security policy to allow eval. Network access is limited to this site.</li>
+      </ul>
+      <p class="fine"><span>All data is synthetic.</span> <span>This is a hackathon prototype for SNH’26 problem WD-03, not a lending service.</span></p>
+    </div>
   </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>

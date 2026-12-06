@@ -8,7 +8,9 @@ import { performance } from 'node:perf_hooks';
 import { start } from '../server/dev';
 import { createSession, getHE } from '../src/he';
 import { derive, features, type Profile } from '../src/compute';
-import { riskLabel, riskPlain } from '../src/scoring';
+import { RISK_THRESHOLDS, riskPlain } from '../src/scoring';
+import { riskLabel as label } from '../src/decision';
+const riskLabel = (s: number) => label(s, RISK_THRESHOLDS);
 import { syntheticProfile } from '../src/synthetic';
 
 const NOW = new Date('2026-12-02T00:00:00Z');

@@ -1,6 +1,7 @@
 import { PROFILE_FIELDS } from './contract.js';
 
-export type Where = 'LOCAL' | 'REMOTE_DERIVED' | 'REMOTE_ENCRYPTED' | 'REMOTE_PUBLIC' | 'DENY';
+// QUEUED: needs the server, which is unreachable; the request waits in the outbox and nothing is estimated meanwhile.
+export type Where = 'LOCAL' | 'REMOTE_DERIVED' | 'REMOTE_ENCRYPTED' | 'REMOTE_PUBLIC' | 'QUEUED' | 'DENY';
 export interface Computation {
   id: string;
   title: string;
@@ -10,7 +11,7 @@ export interface Computation {
   linear?: boolean;             // a linear function of its inputs, so it can run on ciphertext
 }
 export interface Context { online: boolean; he?: boolean }
-export interface Decision { where: Where; reason: string; fallback?: 'LOCAL_PROVISIONAL' }
+export interface Decision { where: Where; reason: string }
 
 const isSensitive = (k: string) => PROFILE_FIELDS.find((f) => f.key === k)?.sensitive ?? true;
 
@@ -18,18 +19,18 @@ const isSensitive = (k: string) => PROFILE_FIELDS.find((f) => f.key === k)?.sens
 export function plan(c: Computation, ctx: Context): Decision {
   const sensitive = c.needs.filter(isSensitive);
   if (!c.serverOnlyPolicy) {
-    return { where: 'LOCAL', reason: sensitive.length ? `reads ${sensitive.length} sensitive field(s) and needs nothing the server holds` : 'needs nothing the server holds' };
+    return { where: 'LOCAL', reason: sensitive.length ? `reads ${sensitive.length} sensitive field${sensitive.length === 1 ? "" : "s"} and needs nothing the server holds` : 'needs nothing the server holds' };
   }
   if (sensitive.length === 0) return ctx.online
     ? { where: 'REMOTE_PUBLIC', reason: 'uses only public fields and server policy' }
-    : { where: 'LOCAL', reason: 'offline: public-only input, using the bundled estimate', fallback: 'LOCAL_PROVISIONAL' };
+    : { where: 'QUEUED', reason: 'offline: uses server policy, so it waits for the connection' };
   if (!c.derivable && c.linear && ctx.he) return ctx.online
     ? { where: 'REMOTE_ENCRYPTED', reason: 'needs server policy on your exact figures; it is linear, so the server can compute on ciphertext and never sees the numbers' }
-    : { where: 'DENY', reason: 'offline: needs the server and has no derived form, so it waits. Nothing is sent in the clear' };
+    : { where: 'DENY', reason: 'offline: needs the server and has no bands-only form, so it waits and runs on reconnect. Nothing is sent in the clear' };
   if (!c.derivable) return { where: 'DENY', reason: `needs ${sensitive.join(', ')} with no contract-approved derived form` };
   return ctx.online
-    ? { where: 'REMOTE_DERIVED', reason: `needs server policy; sends only bands derived from ${sensitive.length} sensitive field(s)` }
-    : { where: 'LOCAL', reason: 'offline: showing a provisional local estimate; the derived request is queued', fallback: 'LOCAL_PROVISIONAL' };
+    ? { where: 'REMOTE_DERIVED', reason: `needs server policy; sends only bands derived from ${sensitive.length} sensitive field${sensitive.length === 1 ? "" : "s"}` }
+    : { where: 'QUEUED', reason: 'offline: the bank policy cannot run here, so nothing is estimated; the bands-only request is queued and sent on reconnect' };
 }
 
 export const COMPUTATIONS: Computation[] = [

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createSession } from '../src/he';
 import { features } from '../src/compute';
-import { riskLabel, riskPlain } from '../src/scoring';
+import { RISK_THRESHOLDS, riskPlain } from '../src/scoring';
+import { riskLabel as label } from '../src/decision';
+const riskLabel = (s: number) => label(s, RISK_THRESHOLDS);
 import { validateOutbound } from '../src/validate';
 import { handleEncrypted } from '../server/encrypted';
 import { syntheticProfile } from '../src/synthetic';

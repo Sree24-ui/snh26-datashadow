@@ -81,6 +81,9 @@ export async function createSession() {
         ct.load(context, r.ct);
         decryptor.decrypt(ct, pt);
         const contributions = Array.from((encoder.decode(pt) as Float64Array).slice(0, N_FEATURES));
+        // No result integrity (see ENGINEERING.md), but a gross error is caught: with the form's bounds every honest
+        // contribution is below 3e4 in size; a corrupted or forged ciphertext typically decodes to 1e7 or more.
+        if (!contributions.every((c) => Number.isFinite(c) && Math.abs(c) <= 1e5)) throw new Error('decrypted values are not a plausible score');
         return { contributions, score: r.bias + contributions.reduce((a, b) => a + b, 0) };
       } finally { ct.delete(); pt.delete(); }
     },

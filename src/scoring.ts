@@ -22,4 +22,3 @@ export const RISK_WEIGHTS = [-0.9, 3.0, 0.8, -0.4, 0.6] as const;
 export const RISK_BIAS = 0.3;
 export const RISK_THRESHOLDS: [number, number] = [0.5, 1.2];
 export const riskPlain = (x: readonly number[]) => RISK_BIAS + RISK_WEIGHTS.reduce((a, w, i) => a + w * (x[i] ?? 0), 0);
-export const riskLabel = (s: number, t: readonly [number, number] = RISK_THRESHOLDS) => (s < t[0] ? 'low' : s < t[1] ? 'medium' : 'high');
