@@ -139,7 +139,7 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 
 - **No rate limiting.** A burst of malformed ciphertexts costs about 15 ms of CPU each (refusal plus the canary check) and pushed peak RSS to about 850 MB in a tight local loop (retained memory after GC about 250 MB). Mitigation needs a platform rule, such as Vercel Firewall rate limiting, which is an account change.
 - **Silent heap corruption by an accepted ciphertext** would not trigger the canary check, which runs after refusals only. Fuzzing observed corruption only on refused loads.
-- **Production runs the pre-transformation version.** Production is `9915c37`. On 5 Dec the browser harness passed against it (0/165 in browser requests; server side not measurable on Vercel; UI checks not run hosted), through a temporary Trusted Sources rule that was removed afterwards (`harness/evidence/2026-12-05-production-oau4us38b.json`). Every URL requires a Vercel login: judges cannot open it. The section 10 changes have been tested locally only.
+- **Production is only partly verified hosted.** Production is `28f05ab` (deployment `jn93qgz03`, the section 10 changes). On 6 Dec its served HTML, JS and CSS matched the local build byte for byte, and the hosted browser harness passed against it: 0/165 in browser requests, control 55/55, 0 external requests, encrypted score error 7.4e-9 (`harness/evidence/2026-12-06-production-jn93qgz03.json`, `transformation-2026-12-05/verification/production-2026-12-06/`). Server-side leaks are not measurable on Vercel and the eight UI fault checks run locally only. Access used a temporary Trusted Sources rule (development → production), reset to default afterwards and re-checked (development token → production is refused again). Every URL requires a Vercel login: judges cannot open it.
 - **Bands are fit to synthetic data.** (The tenure band is not fitted: it is the policy's own 240-month cut.) Utility and uniqueness numbers will differ on real applicants.
 - The encrypted path offers **no result integrity**, and the client learns the server's weights.
 - `'unsafe-eval'` remains in the CSP (required by node-seal, tested).
@@ -158,7 +158,7 @@ Methodology changes: full distributions (min, p50, p90, p95, p99 when n ≥ 100,
 | Structured logging without personal data | yes (Vercel functions) |
 | Health check endpoint | no. The service is stateless; Vercel's own function health applies. Add `/api/health` if an external monitor is set up. |
 | Error tracking / alerting | no |
-| Deployed and checked | production = `9915c37` (before section 10): API probe on `34ea083` (`bench/out/evidence/2026-12-05-production.txt`) and browser harness on `9915c37`; behind Vercel login |
+| Deployed and checked | production = `28f05ab` (section 10): hosted browser harness and five-width check on 6 Dec (`harness/evidence/2026-12-06-production-jn93qgz03.json`; browser side only, UI fault checks local only). Earlier: API probe on `34ea083` and browser harness on `9915c37` (5 Dec). Behind Vercel login |
 | Rollback | Vercel keeps immutable deployments; rollback is a promote of the previous one (not exercised) |
 | Data retention | server stores nothing; the browser keeps at most one bands-only request in `localStorage` until it is sent, and clears it on page load |
 
