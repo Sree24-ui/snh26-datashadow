@@ -1,0 +1,78 @@
+{
+ "320": {
+  "title": "DataShadow — a private loan pre-check",
+  "head": "Illustrative assessment",
+  "board": "5/5 stages done",
+  "sizes": [
+   "5 ranges · 99 B sent",
+   "sealed packet · 306 KB sent"
+  ],
+  "overflow": 0,
+  "errs": [],
+  "bad": [],
+  "sawProcessing": true
+ },
+ "375": {
+  "title": "DataShadow — a private loan pre-check",
+  "head": "Illustrative assessment",
+  "board": "5/5 stages done",
+  "sizes": [
+   "5 ranges · 97 B sent",
+   "sealed packet · 306 KB sent"
+  ],
+  "overflow": 0,
+  "errs": [],
+  "bad": [],
+  "sawProcessing": true
+ },
+ "768": {
+  "title": "DataShadow — a private loan pre-check",
+  "head": "Illustrative assessment",
+  "board": "5/5 stages done",
+  "sizes": [
+   "5 ranges · 98 B sent",
+   "sealed packet · 307 KB sent"
+  ],
+  "overflow": 0,
+  "errs": [],
+  "bad": [],
+  "sawProcessing": true
+ },
+ "1280": {
+  "title": "DataShadow — a private loan pre-check",
+  "head": "Illustrative assessment",
+  "board": "5/5 stages done",
+  "sizes": [
+   "5 ranges · 99 B sent",
+   "sealed packet · 307 KB sent"
+  ],
+  "overflow": 0,
+  "errs": [],
+  "bad": [],
+  "sawProcessing": true
+ },
+ "1440": {
+  "title": "DataShadow — a private loan pre-check",
+  "head": "Illustrative assessment",
+  "board": "5/5 stages done",
+  "sizes": [
+   "5 ranges · 99 B sent",
+   "sealed packet · 307 KB sent"
+  ],
+  "overflow": 0,
+  "errs": [
+   "Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://snh26-datashadow.vercel.app/api/derived",
+   "Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://snh26-datashadow.vercel.app/api/encrypted"
+  ],
+  "bad": [],
+  "sawProcessing": true
+ },
+ "refused": {
+  "blockedChip": 1
+ },
+ "offline": {
+  "head": "Waiting for the server",
+  "riskChip": "server · encrypted",
+  "afterReconnect": "Illustrative assessment"
+ }
+}

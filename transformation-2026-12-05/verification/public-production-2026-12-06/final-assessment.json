@@ -1,0 +1,10 @@
+{
+ "at": "2026-12-06T15:18:14.461Z",
+ "head": "Illustrative assessment",
+ "verdict": "Unlikely to be approved now",
+ "board": "5/5",
+ "api": [
+  "200 /api/derived",
+  "200 /api/encrypted"
+ ]
+}
