@@ -202,6 +202,8 @@ Flat. Depth is the sheet on the desk and nothing else: one soft lift under the s
 ### Named Rules
 **The Sheet Lift Rule.** The only shadow is the sheet's own lift off the desk.
 
+**The Spatial Exception.** Inside the spatial route's canvas (below), light, shadow and translucency are allowed because they carry meaning: depth separates browser from bank, glass shows what is enclosed. They never leave the canvas; the page around it stays flat.
+
 ## Shapes
 
 Square corners throughout (0px on buttons, inputs, cells, chips, panels); 2px only on link and focus outlines. Two rule weights: the print rule (1.5px solid print red) for frames and cell boundaries, and the hairline (1px vellum) for rows; 1px dashed print-soft for divisions inside a cell. Rounded forms appear only inside the route map's drawing (round line caps, stadium hubs and seam tag, the ranges pill) and on the 10px route dots.
@@ -241,6 +243,16 @@ The encrypted path's figure in the encryption section: a paper cell with a 1.5px
 
 ### Route Map and Scan Bars
 An SVG transit map in two hand-laid geometries (horizontal above 1080px, vertical below): bone browser plane, server-black bank plane, a dashed print-red seam labelled PRIVACY BOUNDARY. Lines are 9px in the flow colours (-d twins on the dark plane); active segments march, queued segments dot, failed segments turn refusal red. The route board under it gives each stage a 5px flow-colour bar that fills from 12% as real run state advances. All map and bar motion stops under prefers-reduced-motion.
+
+### The Spatial Route
+A lazy-loaded Three.js (0.187.0, pinned) model of the same route, inside "Route of every check", above the route board. It replaces the SVG map only while it runs; the map is the fallback and the default.
+- **Ground:** the bone sheet slab (browser) and the server-black slab (bank), on the desk colour. A red glass pane with a print-red frame is the privacy boundary.
+- **Objects, one meaning each:** a green-edged glass vitrine holding seven green tablets (identity, retained) and an ink key; a dark metal policy desk with five slots that light only after the policy answered; a violet glass chamber with a pedestal and a five-bar weight lattice; blue capsules for ranges, one purple lidded packet with a seal for the encrypted figures; a red dashed route, barrier and X that exist only after a real refusal.
+- **Colour:** every scene colour is read from the CSS tokens at mount. Material tints that have no token are scene-internal only: `#fff6e8` (key light), `#2b2723` (desk metal), `#1d2b3c` (unlit slot), `#ffffff` (glass base).
+- **Labels:** HTML overlays (Archivo 600 12px uppercase, sheet fill, 1px print-red rule, ink number badge), projected from 3D anchors, clamped to the frame and nudged apart. Under 640px only the badges show, except the boundary label.
+- **Controls:** real buttons above the canvas (six stages, Replay, flat-map toggle), 44px, pressed state in ink. The stage text below is an `aria-live` region; the measured byte line sits outside it.
+- **Motion:** renders on demand; tweens of 0.3–1.5s, camera moves of 1.1s; nothing rotates or loops. Under reduced motion every state is placed at once and the camera cuts.
+- **Fallbacks:** no WebGL 2, a software renderer (detected by renderer name), `?flat`, a slow mount (over 1.5s, including the environment map and first draw) or slow animated frames (median over 48ms), context loss or an import failure all show the SVG map with a one-line note. A software renderer that hides its name is caught only by the mount check, after a stall of about 3s.
 
 ## Do's and Don'ts
 

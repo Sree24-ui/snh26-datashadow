@@ -70,4 +70,4 @@ Mockups are working files and are not committed. For this round: three direction
 
 ### Unchanged constraints
 
-Decision logic and privacy behaviour are out of scope for design work. The CSP stays as is: bundle everything, with no external fonts, images or scripts. Fonts must be self-hosted and openly licensed. The bundle budget stays small, with no 3D or animation libraries unless a chosen direction proves the need. The demo must run on a MacBook Air M1 with 8 GB.
+Decision logic and privacy behaviour are out of scope for design work. The CSP stays as is: bundle everything, with no external fonts, images or scripts. Fonts must be self-hosted and openly licensed. The bundle budget stays small. One exception was adopted on 7 Dec: Three.js (pinned) for the spatial route, loaded only near its section, never needed to use the product, and backed by the SVG map. No other 3D or animation library. The demo must run on a MacBook Air M1 with 8 GB.
