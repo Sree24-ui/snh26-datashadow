@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T06:49:28.249Z",
+  "title": "Design System: DataShadow",
+  "extensions": {
+    "colorMeta": {
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk Grey",
+        "tonalRamp": [
+          "oklch(15% 0.015 94)",
+          "oklch(26% 0.015 94)",
+          "oklch(37% 0.015 94)",
+          "oklch(48% 0.015 94)",
+          "oklch(59% 0.015 94)",
+          "oklch(70% 0.015 94)",
+          "oklch(82% 0.015 94)",
+          "oklch(95% 0.015 94)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Waybill Sheet",
+        "tonalRamp": [
+          "oklch(15% 0.007 97)",
+          "oklch(26% 0.007 97)",
+          "oklch(37% 0.007 97)",
+          "oklch(48% 0.007 97)",
+          "oklch(59% 0.007 97)",
+          "oklch(70% 0.007 97)",
+          "oklch(82% 0.007 97)",
+          "oklch(95% 0.007 97)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Carbon Ink",
+        "tonalRamp": [
+          "oklch(15% 0.009 75)",
+          "oklch(26% 0.009 75)",
+          "oklch(37% 0.009 75)",
+          "oklch(48% 0.009 75)",
+          "oklch(59% 0.009 75)",
+          "oklch(70% 0.009 75)",
+          "oklch(82% 0.009 75)",
+          "oklch(95% 0.009 75)"
+        ]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "tonalRamp": [
+          "oklch(15% 0.009 100)",
+          "oklch(26% 0.009 100)",
+          "oklch(37% 0.009 100)",
+          "oklch(48% 0.009 100)",
+          "oklch(59% 0.009 100)",
+          "oklch(70% 0.009 100)",
+          "oklch(82% 0.009 100)",
+          "oklch(95% 0.009 100)"
+        ]
+      },
+      "vellum": {
+        "role": "neutral",
+        "displayName": "Vellum",
+        "tonalRamp": [
+          "oklch(15% 0.018 93)",
+          "oklch(26% 0.018 93)",
+          "oklch(37% 0.018 93)",
+          "oklch(48% 0.018 93)",
+          "oklch(59% 0.018 93)",
+          "oklch(70% 0.018 93)",
+          "oklch(82% 0.018 93)",
+          "oklch(95% 0.018 93)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "tonalRamp": [
+          "oklch(15% 0.013 82)",
+          "oklch(26% 0.013 82)",
+          "oklch(37% 0.013 82)",
+          "oklch(48% 0.013 82)",
+          "oklch(59% 0.013 82)",
+          "oklch(70% 0.013 82)",
+          "oklch(82% 0.013 82)",
+          "oklch(95% 0.013 82)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(37% 0.000 90)",
+          "oklch(48% 0.000 90)",
+          "oklch(59% 0.000 90)",
+          "oklch(70% 0.000 90)",
+          "oklch(82% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "server": {
+        "role": "neutral",
+        "displayName": "Server Black",
+        "tonalRamp": [
+          "oklch(15% 0.007 78)",
+          "oklch(26% 0.007 78)",
+          "oklch(37% 0.007 78)",
+          "oklch(48% 0.007 78)",
+          "oklch(59% 0.007 78)",
+          "oklch(70% 0.007 78)",
+          "oklch(82% 0.007 78)",
+          "oklch(95% 0.007 78)"
+        ]
+      },
+      "print": {
+        "role": "primary",
+        "displayName": "Form Print Red",
+        "tonalRamp": [
+          "oklch(15% 0.160 22)",
+          "oklch(26% 0.160 22)",
+          "oklch(37% 0.160 22)",
+          "oklch(48% 0.160 22)",
+          "oklch(59% 0.160 22)",
+          "oklch(70% 0.160 22)",
+          "oklch(82% 0.160 22)",
+          "oklch(95% 0.160 22)"
+        ]
+      },
+      "signal": {
+        "role": "tertiary",
+        "displayName": "Refusal Red",
+        "tonalRamp": [
+          "oklch(15% 0.160 22)",
+          "oklch(26% 0.160 22)",
+          "oklch(37% 0.160 22)",
+          "oklch(48% 0.160 22)",
+          "oklch(59% 0.160 22)",
+          "oklch(70% 0.160 22)",
+          "oklch(82% 0.160 22)",
+          "oklch(95% 0.160 22)"
+        ]
+      },
+      "signal-d": {
+        "role": "tertiary",
+        "displayName": "Refusal Red (dark plane)",
+        "tonalRamp": [
+          "oklch(15% 0.144 26)",
+          "oklch(26% 0.144 26)",
+          "oklch(37% 0.144 26)",
+          "oklch(48% 0.144 26)",
+          "oklch(59% 0.144 26)",
+          "oklch(70% 0.144 26)",
+          "oklch(82% 0.144 26)",
+          "oklch(95% 0.144 26)"
+        ]
+      },
+      "flow-local": {
+        "role": "secondary",
+        "displayName": "Stays-Here Green",
+        "tonalRamp": [
+          "oklch(15% 0.104 149)",
+          "oklch(26% 0.104 149)",
+          "oklch(37% 0.104 149)",
+          "oklch(48% 0.104 149)",
+          "oklch(59% 0.104 149)",
+          "oklch(70% 0.104 149)",
+          "oklch(82% 0.104 149)",
+          "oklch(95% 0.104 149)"
+        ]
+      },
+      "flow-local-d": {
+        "role": "secondary",
+        "displayName": "Stays-Here Green (dark plane)",
+        "tonalRamp": [
+          "oklch(15% 0.149 154)",
+          "oklch(26% 0.149 154)",
+          "oklch(37% 0.149 154)",
+          "oklch(48% 0.149 154)",
+          "oklch(59% 0.149 154)",
+          "oklch(70% 0.149 154)",
+          "oklch(82% 0.149 154)",
+          "oklch(95% 0.149 154)"
+        ]
+      },
+      "flow-ranges": {
+        "role": "secondary",
+        "displayName": "Ranges Blue",
+        "tonalRamp": [
+          "oklch(15% 0.129 255)",
+          "oklch(26% 0.129 255)",
+          "oklch(37% 0.129 255)",
+          "oklch(48% 0.129 255)",
+          "oklch(59% 0.129 255)",
+          "oklch(70% 0.129 255)",
+          "oklch(82% 0.129 255)",
+          "oklch(95% 0.129 255)"
+        ]
+      },
+      "flow-ranges-d": {
+        "role": "secondary",
+        "displayName": "Ranges Blue (dark plane)",
+        "tonalRamp": [
+          "oklch(15% 0.120 253)",
+          "oklch(26% 0.120 253)",
+          "oklch(37% 0.120 253)",
+          "oklch(48% 0.120 253)",
+          "oklch(59% 0.120 253)",
+          "oklch(70% 0.120 253)",
+          "oklch(82% 0.120 253)",
+          "oklch(95% 0.120 253)"
+        ]
+      },
+      "flow-encrypted": {
+        "role": "secondary",
+        "displayName": "Sealed Purple",
+        "tonalRamp": [
+          "oklch(15% 0.160 293)",
+          "oklch(26% 0.160 293)",
+          "oklch(37% 0.160 293)",
+          "oklch(48% 0.160 293)",
+          "oklch(59% 0.160 293)",
+          "oklch(70% 0.160 293)",
+          "oklch(82% 0.160 293)",
+          "oklch(95% 0.160 293)"
+        ]
+      },
+      "flow-encrypted-d": {
+        "role": "secondary",
+        "displayName": "Sealed Purple (dark plane)",
+        "tonalRamp": [
+          "oklch(15% 0.141 296)",
+          "oklch(26% 0.141 296)",
+          "oklch(37% 0.141 296)",
+          "oklch(48% 0.141 296)",
+          "oklch(59% 0.141 296)",
+          "oklch(70% 0.141 296)",
+          "oklch(82% 0.141 296)",
+          "oklch(95% 0.141 296)"
+        ]
+      },
+      "print-soft": {
+        "role": "primary",
+        "displayName": "Print Tint (15%)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The single hero line; the result verdict at clamp(40px, 3.6vw + 18px, 72px)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section heads."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sub-section heads."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Fieldset legends, step names, disclosure summaries, part states."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "label": {
+        "displayName": "Field Key",
+        "purpose": "Uppercase print-red field keys, column and table heads."
+      },
+      "value": {
+        "displayName": "Typewritten Value",
+        "purpose": "Inputs, declared sizes, request bodies."
+      },
+      "value-strong": {
+        "displayName": "Typewritten Figure",
+        "purpose": "Measured sizes, counts, metrics, numbering."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-lift",
+        "value": "0 30px 40px -34px #0006",
+        "purpose": "The sheet lifting off the desk; the only shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "stamp",
+        "value": "0.45s cubic-bezier(.2, .9, .2, 1) 0.5s",
+        "purpose": "The stamp lands once on load (scale 1.6 to 1). Off under reduced motion."
+      },
+      {
+        "name": "scan-bar",
+        "value": "0.6s cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Tracking-board stage bar fills as real run state advances. Off under reduced motion."
+      },
+      {
+        "name": "route-march",
+        "value": "0.9s linear infinite",
+        "purpose": "Active map segment dashes march while a real request is in flight. Off under reduced motion."
+      },
+      {
+        "name": "state-swap",
+        "value": "0.12s",
+        "purpose": "Button and service-row colour inversion on hover."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "nav-and-map",
+        "value": "1080px"
+      },
+      {
+        "name": "cells-stack",
+        "value": "900px"
+      },
+      {
+        "name": "check-stack",
+        "value": "800px"
+      },
+      {
+        "name": "sheet-unframed",
+        "value": "640px"
+      },
+      {
+        "name": "narrow",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The run action; square, ink-filled, inverts on hover.",
+      "html": "<button class=\"ds-pill\">Run the private check</button>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border:1.5px solid var(--ink,#16130f);border-radius:0;background:var(--ink,#16130f);color:var(--sheet,#f6f5f0);font:600 16px/1.2 Archivo,\"Helvetica Neue\",Arial,sans-serif;cursor:pointer;transition:background .12s,color .12s}.ds-pill:hover{background:var(--paper,#fff);color:var(--ink,#16130f)}.ds-pill:focus-visible{outline:2px solid var(--ink,#16130f);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions; paper fill, inverts to ink.",
+      "html": "<button class=\"ds-ghost\">Use a sample profile</button>",
+      "css": ".ds-ghost{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border:1.5px solid var(--ink,#16130f);border-radius:0;background:var(--paper,#fff);color:var(--ink,#16130f);font:600 16px/1.2 Archivo,\"Helvetica Neue\",Arial,sans-serif;cursor:pointer;transition:background .12s,color .12s}.ds-ghost:hover{background:var(--ink,#16130f);color:var(--sheet,#f6f5f0)}.ds-ghost:focus-visible{outline:2px solid var(--ink,#16130f);outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Label over a typewritten underlined input.",
+      "html": "<label class=\"ds-field\"><span>Monthly income</span><input value=\"85000\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:600 16px/1.5 Archivo,Arial,sans-serif;color:var(--ink,#16130f)}.ds-field input{min-height:44px;padding:10px 12px;border:0;border-bottom:1.5px solid var(--ink,#16130f);border-radius:0;background:var(--paper,#fff);font:400 17px/1.2 \"Courier Prime\",\"Courier New\",monospace;color:var(--ink,#16130f);caret-color:var(--print,#b30e29)}.ds-field input:focus-visible{outline:2px solid var(--ink,#16130f);outline-offset:1px}"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "description": "Wordmark, red document id, plain section links.",
+      "html": "<nav class=\"ds-nav\"><b>DataShadow</b><span class=\"ds-id\">Consignment note · loan pre-check</span><a href=\"#\">Check</a><a href=\"#\">Tracking</a><a href=\"#\">Evidence</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:20px;padding:10px 24px;background:var(--sheet,#f6f5f0);border:1.5px solid var(--print,#b30e29);font-family:Archivo,Arial,sans-serif;color:var(--ink,#16130f)}.ds-nav b{font:800 26px/1 Archivo,Arial,sans-serif;letter-spacing:-.025em}.ds-id{font:700 13px/1.3 \"Courier Prime\",monospace;color:var(--print,#b30e29);text-transform:uppercase;letter-spacing:.04em}.ds-nav a{color:inherit;text-decoration:none;font-weight:600;font-size:15px}.ds-nav a:hover{text-decoration:underline;text-decoration-color:var(--print,#b30e29)}"
+    },
+    {
+      "name": "Route Chips",
+      "kind": "chip",
+      "description": "Square outlined chips; the word carries the state, colour repeats it.",
+      "html": "<span class=\"ds-chip ds-local\">stays here</span> <span class=\"ds-chip ds-derived\">sent as ranges</span> <span class=\"ds-chip ds-enc\">sent encrypted</span> <span class=\"ds-chip ds-queued\">queued</span>",
+      "css": ".ds-chip{display:inline-block;padding:2px 10px;border:1.5px solid currentColor;font:400 13px/1.4 Archivo,Arial,sans-serif;white-space:nowrap}.ds-local{color:var(--flow-local,#0e5524)}.ds-derived{color:var(--flow-ranges,#0a4a8f)}.ds-enc{background:var(--flow-encrypted,#522c9a);border-color:var(--flow-encrypted,#522c9a);color:var(--paper,#fff)}.ds-queued{border-style:dashed;color:var(--ink,#16130f)}"
+    },
+    {
+      "name": "Ruled Cell with Field Key",
+      "kind": "card",
+      "refersTo": "field-key",
+      "description": "A cell on the sheet: print-red rule, red uppercase key, typewritten declared values.",
+      "html": "<div class=\"ds-cell\"><h2 class=\"ds-key\">Declared contents</h2><table class=\"ds-decl\"><tr><th><i style=\"--c:#0a4a8f\"></i>5 ranges</th><td>412 B</td></tr><tr><th><i style=\"--c:#522c9a\"></i>1 sealed packet</th><td>307 KB</td></tr></table></div>",
+      "css": ".ds-cell{padding:28px;background:var(--sheet,#f6f5f0);border:1.5px solid var(--print,#b30e29);color:var(--ink,#16130f)}.ds-key{margin:0;font:600 13px/1.35 Archivo,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--print,#b30e29)}.ds-decl{width:100%;border-collapse:collapse;margin-top:16px;font:400 17px/1.3 \"Courier Prime\",monospace}.ds-decl th{font-weight:400;text-align:left;padding:10px 12px 10px 0;border-bottom:1px dashed #b30e2926}.ds-decl th i{display:inline-block;width:24px;height:6px;margin-right:12px;vertical-align:middle;background:var(--c)}.ds-decl td{text-align:right;font-weight:700;border-bottom:1px dashed #b30e2926}"
+    },
+    {
+      "name": "Tick-Box Mark",
+      "kind": "custom",
+      "description": "The page mark: filled = yes, struck = no, half = partly.",
+      "html": "<span class=\"ds-tick ds-yes\">Protected</span> <span class=\"ds-tick ds-no\">Not protected</span> <span class=\"ds-tick ds-partly\">Partly</span>",
+      "css": ".ds-tick{font:700 15px/1.4 \"Courier Prime\",monospace;margin-right:16px}.ds-tick::before{content:\"\";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:1.5px solid currentColor}.ds-yes{color:var(--flow-local,#0e5524)}.ds-yes::before{background:currentColor}.ds-no{color:var(--signal,#8f0a1f)}.ds-no::before{background:linear-gradient(to top right,transparent 44%,currentColor 44% 56%,transparent 56%)}.ds-partly{color:var(--ink,#16130f)}.ds-partly::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}"
+    },
+    {
+      "name": "Stamp",
+      "kind": "custom",
+      "description": "The one ornament; states a fact and lands once.",
+      "html": "<span class=\"ds-stamp\">Retained<br>at origin</span>",
+      "css": ".ds-stamp{display:inline-block;transform:rotate(-7deg);padding:8px 12px;border:3px double var(--print,#b30e29);color:var(--print,#b30e29);font:800 14px/1.1 Archivo,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;mix-blend-mode:multiply;animation:ds-stamp .45s cubic-bezier(.2,.9,.2,1) .5s both}@keyframes ds-stamp{from{transform:rotate(-7deg) scale(1.6);opacity:0}}@media (prefers-reduced-motion:reduce){.ds-stamp{animation:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Consignment Note",
+    "overview": "The whole page is one waybill sheet lying on a desk. Header, main and footer are a single continuous document on sheet stock, framed and divided by the form's own red print. Content sits in ruled cells, not cards: every boundary is a printed rule shared between neighbours. Printed form text (field keys, numbering, document id, the stamp) is red; anything filled in or measured (byte sizes, figures, request bodies, input values) is typewritten in Courier Prime; everything else is one grotesque, Archivo.\n\nColour beyond the print is reserved for data: green, blue and purple each mean exactly one route, and always sit beside the words that say it. The bank's side of the route map is the only dark plane on the page. Motion is limited to the stamp landing once and to scan states driven by real run state.",
+    "keyCharacteristics": [
+      "One sheet, red-ruled frame, desk-grey margins only beside it.",
+      "Cells divided by rules, never floating cards.",
+      "Red uppercase field keys; typewritten values.",
+      "Three data-class colours, one meaning each.",
+      "One dark plane: the bank server in the route map.",
+      "The drawn tick-box is the page's mark."
+    ],
+    "rules": [
+      {
+        "name": "The One Meaning Rule",
+        "body": "Green is \"stays in this browser\", blue is \"sent as ranges\", purple is \"sent encrypted\". No colour takes a second job, and each always appears next to its words (bar swatch, dot, line, chip).",
+        "section": "colors"
+      },
+      {
+        "name": "The One Dark Plane Rule",
+        "body": "The bank's side of the route map is the only dark surface. Every other section, including the send panel, is sheet.",
+        "section": "colors"
+      },
+      {
+        "name": "The Print Is Not Data Rule",
+        "body": "Red marks the form itself. Status is carried by words first; refusal red repeats them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Typewriter Rule",
+        "body": "Courier Prime sets only filled-in values, sizes, counts and request bodies. Prose, headings and keys stay in Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sheet Lift Rule",
+        "body": "The only shadow is the sheet's own lift off the desk.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do set every boundary as a print rule (1.5px print red) or hairline (1px vellum).",
+      "Do put field keys in 13px Archivo 600 uppercase print red, with the value beside them in Courier Prime.",
+      "Do pair every flow colour and every refusal-red state with words.",
+      "Do drive any scan or progress motion from real run state, and turn it off under prefers-reduced-motion.",
+      "Do use the drawn tick-box (filled, struck, half) for yes, no and partly."
+    ],
+    "donts": [
+      "Don't use rounded corners or shadows on sheet components.",
+      "Don't set prose or headings in Courier Prime.",
+      "Don't give green, blue or purple a second meaning.",
+      "Don't add a second dark surface outside the route map's bank plane.",
+      "Don't add a second ornament or entrance animation beside the stamp."
+    ]
+  }
+}

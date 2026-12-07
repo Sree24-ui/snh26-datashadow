@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D1 Consignment note</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo/800.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime/700.css">
+<style>
+:root{--paper:#f6f5f0;--ink:#16130f;--rule:#c8102e;--g:#0e5524;--b:#0a4a8f;--p:#522c9a;--soft:#e9e6dc}
+*{box-sizing:border-box}body{margin:0;background:#d9d6cc;color:var(--ink);font:16px/1.45 Archivo,sans-serif}
+.sheet{max-width:1200px;margin:28px auto;background:var(--paper);border:1.5px solid var(--rule);box-shadow:0 18px 40px -20px #0005}
+.top{display:flex;justify-content:space-between;align-items:end;padding:22px 28px;border-bottom:1.5px solid var(--rule)}
+.brand{font:800 34px/1 Archivo;letter-spacing:-.02em}.no{font:700 15px "Courier Prime";color:var(--rule)}
+.no b{font-size:22px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr}
+.cell{border-right:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule);padding:16px 28px;position:relative}
+.cell:nth-child(2n){border-right:0}
+.k{font:600 11px Archivo;color:var(--rule);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.v{font:400 18px/1.35 "Courier Prime"}
+h1{font:800 clamp(38px,4.4vw,64px)/.98 Archivo;letter-spacing:-.03em;margin:4px 0 14px;max-width:13ch}
+.lede{max-width:46ch;font-size:17px}
+.svc{display:grid;gap:10px;margin-top:6px}
+.svc a{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--ink);text-decoration:none;color:inherit;background:#fff}
+.svc a:first-child{background:var(--ink);color:var(--paper)}.box{width:20px;height:20px;border:1.5px solid currentColor}
+.svc a:first-child .box{background:var(--paper);box-shadow:inset 0 0 0 4px var(--ink)}
+.svc b{font:700 17px Archivo}.svc span{font:400 14px "Courier Prime";opacity:.85}
+.decl{width:100%;border-collapse:collapse;font:400 16px "Courier Prime"}.decl td{padding:7px 0;border-bottom:1px dashed #c8102e66}
+.decl td:last-child{text-align:right;font-weight:700}
+.sw{display:inline-block;width:22px;height:6px;margin-right:10px;vertical-align:middle}
+.stamp{position:absolute;right:26px;bottom:14px;transform:rotate(-8deg);border:3px double var(--rule);color:var(--rule);font:800 15px/1.1 Archivo;padding:8px 12px;letter-spacing:.06em;text-align:center;opacity:.9;mix-blend-mode:multiply}
+.held{display:flex;flex-wrap:wrap;gap:6px 14px;font:400 16px "Courier Prime";text-decoration:line-through;text-decoration-color:var(--rule);text-decoration-thickness:2px}
+.track{grid-column:1/-1;border-right:0}
+.scan{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:6px}
+.st{border-top:4px solid #0002;padding:10px 12px 4px 0;position:relative}
+.st.done{border-color:var(--c)}.st.run{border-color:var(--c);border-top-style:dashed}
+.st i{font:700 12px "Courier Prime";color:var(--rule);font-style:normal}.st b{display:block;font:700 16px Archivo;margin:2px 0}.st span{font:400 13px "Courier Prime"}
+.cmp{display:grid;grid-template-columns:1fr 1fr}.cmp > div{padding:16px 28px}.cmp > div:first-child{border-right:1.5px solid var(--rule);background:repeating-linear-gradient(135deg,#0000 0 9px,#c8102e10 9px 10px)}
+.foot{display:flex;justify-content:space-between;padding:12px 28px;font:400 13px "Courier Prime";color:#5a5246}
+@media (max-width:700px){.grid,.cmp{grid-template-columns:1fr}.cell{border-right:0}.scan{grid-template-columns:1fr 1fr}.cmp>div:first-child{border-right:0;border-bottom:1.5px solid var(--rule)}.top{flex-direction:column;align-items:start;gap:8px}.sheet{margin:0;border-width:0}.stamp{position:static;display:inline-block;margin-top:8px}}
+</style>
+<div class="sheet">
+ <div class="top"><div class="brand">DataShadow</div><div class="no">CONSIGNMENT NOTE · LOAN PRE-CHECK · <b>DS-0412-7781</b></div></div>
+ <div class="grid">
+  <div class="cell"><div class="k">What this is</div>
+   <h1>Your identity never leaves the counter.</h1>
+   <p class="lede">A loan pre-check that ships the bank five broad ranges and one sealed packet it can compute on but cannot open. Every item is declared before it leaves.</p></div>
+  <div class="cell"><div class="k">Choose a service</div>
+   <div class="svc">
+    <a href="#"><span class="box"></span><b>See it run</b><span>30 s · sample data</span></a>
+    <a href="#"><span class="box"></span><b>Try your own figures</b><span>stays here</span></a>
+    <a href="#"><span class="box"></span><b>Engineering evidence</b><span>0 / 165 leaked</span></a>
+   </div></div>
+  <div class="cell"><div class="k">Declared contents · crossing to the bank</div>
+   <table class="decl"><tr><td><span class="sw" style="background:var(--b)"></span>5 ranges, readable</td><td>97 B</td></tr>
+   <tr><td><span class="sw" style="background:var(--p)"></span>1 sealed packet, CKKS</td><td>307 KB</td></tr>
+   <tr><td><span class="sw" style="background:var(--g)"></span>Identifiers</td><td>0</td></tr></table></div>
+  <div class="cell"><div class="k">Retained at origin · this browser</div>
+   <div class="stamp">RETAINED<br>AT ORIGIN</div>
+   <div class="held"><span>full name</span><span>PAN</span><span>Aadhaar</span><span>mobile</span><span>email</span><span>IFSC</span><span>pincode</span></div>
+   <p style="font:400 14px 'Courier Prime';margin:12px 0 0">7 identifiers checked here. Any attempt to send one is refused.</p></div>
+  <div class="cell track"><div class="k">Tracking</div>
+   <div class="scan">
+    <div class="st done" style="--c:var(--g)"><i>00.0 s</i><b>Identity held</b><span>7 checked, 0 sent</span></div>
+    <div class="st done" style="--c:var(--b)"><i>00.2 s</i><b>Ranges sent</b><span>97 B to policy</span></div>
+    <div class="st done" style="--c:var(--p)"><i>00.9 s</i><b>Packet sealed</b><span>key stays here</span></div>
+    <div class="st run" style="--c:var(--p)"><i>01.4 s</i><b>Computed blind</b><span>server has no key</span></div>
+    <div class="st" style="--c:var(--p)"><i>—</i><b>Returned sealed</b><span>awaiting</span></div>
+    <div class="st" style="--c:var(--ink)"><i>—</i><b>Opened here</b><span>awaiting</span></div>
+   </div></div>
+ </div>
+ <div class="cmp">
+  <div><div class="k">A typical loan form would send</div><p class="v" style="margin:0">name · PAN · Aadhaar · mobile · email · IFSC · pincode · exact income · exact EMIs · loan · tenure — <b>11 readable fields</b></p></div>
+  <div><div class="k">DataShadow sent</div><p class="v" style="margin:0"><b style="color:var(--b)">5 ranges</b> (97 B) + <b style="color:var(--p)">1 sealed packet</b> (307 KB) — <b>0 identifiers</b></p></div>
+ </div>
+ <div class="foot"><span>Illustrative assessment · synthetic data · not a lending decision</span><span>SNH'26 WD-03</span></div>
+</div></html>

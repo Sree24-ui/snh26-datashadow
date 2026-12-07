@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D3 Security print</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda/700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hanken-grotesk/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hanken-grotesk/600.css">
+<style>
+:root{--paper:#e9ece6;--ink:#0f2b2a;--intaglio:#183f3c;--g:#0e5524;--b:#0a4a8f;--p:#522c9a;--rose:#7a2f3b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Hanken Grotesk",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid #0f2b2a40}
+.mk{font:700 26px "Bodoni Moda";letter-spacing:.01em}.ser{font:600 12px "Hanken Grotesk";letter-spacing:.14em;color:var(--rose)}
+.hero{display:grid;grid-template-columns:1fr 520px;gap:40px;align-items:center;padding:40px 0}
+h1{font:400 clamp(44px,5vw,80px)/1 "Bodoni Moda";letter-spacing:-.02em;margin:0 0 20px}
+h1 b{font-weight:700}
+.lede{max-width:44ch;font-size:18px;color:#24403e}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:28px;border:1px solid var(--ink)}
+.notes a{padding:14px 16px;color:inherit;text-decoration:none;border-right:1px solid var(--ink)}.notes a:last-child{border:0}
+.notes a:first-child{background:var(--ink);color:var(--paper)}
+.notes b{display:block;font:600 16px "Hanken Grotesk"}.notes span{font-size:13px;opacity:.8}
+.seal{position:relative}
+.cap{font:600 12px "Hanken Grotesk";letter-spacing:.12em;color:var(--rose);text-align:center;margin-top:8px}
+.band{background:var(--ink);color:var(--paper);padding:34px 0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.three h3{font:400 30px/1.1 "Bodoni Moda";margin:6px 0 8px}.three p{margin:0;color:#c8d3cf;font-size:15px}
+.dn{font:700 54px/1 "Bodoni Moda"}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:38px 0}
+.res h2{font:400 56px/1 "Bodoni Moda";margin:0}
+.row{display:flex;justify-content:space-between;border-bottom:1px solid #0f2b2a33;padding:10px 0;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.hero,.res{grid-template-columns:1fr}.three,.notes{grid-template-columns:1fr}.notes a{border-right:0;border-bottom:1px solid var(--ink)}.wrap{padding:0 18px}.seal svg{max-width:340px;margin:auto;display:block}}
+</style>
+<div class="wrap"><header><span class="mk">DataShadow</span><span class="ser">SERIES WD-03 · Nº DS 0412 7781</span></header>
+<section class="hero"><div>
+ <h1>Your figures, <b>sealed</b> like currency.</h1>
+ <p class="lede">A loan pre-check where the bank receives five broad ranges and one encrypted packet. It can compute with the packet. It cannot read it. Your identity never leaves this browser.</p>
+ <div class="notes"><a href="#"><b>See it run</b><span>30 seconds · sample</span></a><a href="#"><b>Your own figures</b><span>stays here</span></a><a href="#"><b>Evidence</b><span>0 / 165 leaked</span></a></div></div>
+ <div class="seal"><svg id="g" viewBox="-260 -260 520 520" width="100%" role="img" aria-label="Guilloche seal drawn from the sealed packet's bytes"></svg><div class="cap">SEALED PACKET · 307 KB · CKKS · KEY HELD IN THIS BROWSER</div></div>
+</section></div>
+<section class="band"><div class="wrap three">
+ <div><span class="dn" style="color:#5fd38a">0</span><h3>identifiers sent</h3><p>Name, PAN, Aadhaar, mobile, email, IFSC and pincode are checked here and refused at the boundary.</p></div>
+ <div><span class="dn" style="color:#7cb8ff">5</span><h3>ranges, readable</h3><p>"31–39", "55–85k". 97 bytes. The bank applies its policy to these alone.</p></div>
+ <div><span class="dn" style="color:#b99cff">1</span><h3>sealed packet</h3><p>Exact figures, encrypted. The server multiplies them blind and returns a sealed score.</p></div>
+</div></section>
+<div class="wrap"><div class="res"><div><h2>Likely eligible</h2><p>Illustrative, rule-based assessment. Not a lending decision.</p></div>
+<div><div class="row"><span>Rate band · bank, ranges</span><b>9.5–11 %</b></div><div class="row"><span>Risk score · bank, encrypted</span><b>0.93</b></div><div class="row"><span>Affordability · this browser</span><b>31 %</b></div></div></div></div>
+<script>
+const s=document.getElementById('g');let h='';const ring=(R,a,k,n,c,w)=>{let d='';for(let i=0;i<=720;i++){const t=i/720*Math.PI*2,r=R+a*Math.sin(k*t)+a*.4*Math.sin(n*t);d+=(i?'L':'M')+(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1)}return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'};
+for(let j=0;j<22;j++)h+=ring(120+j*5.5,14+j%5*3,18+j%3,7,j%4?'#183f3c':'#522c9a',j%4?.6:1.1);
+for(let j=0;j<10;j++)h+=ring(40+j*6,8,12,5,'#7a2f3b',.6);
+h+='<circle r="38" fill="#e9ece6"/><text y="10" text-anchor="middle" font-family="Bodoni Moda" font-size="30" font-weight="700" fill="#0f2b2a">DS</text>';s.innerHTML=h;
+</script></html>

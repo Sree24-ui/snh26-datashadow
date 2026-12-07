@@ -11,55 +11,73 @@
 <body>
   <a class="skip" href="#check">Skip to the check</a>
   <header class="top">
-    <div class="wrap register"><span>Prototype · illustrative assessments · synthetic data</span><span class="reg-id">SNH’26 WD-03</span></div>
     <div class="wrap top-in">
       <a class="mark" href="#">DataShadow</a>
+      <span class="doc-id">Consignment note · loan pre-check · <span class="nowrap">SNH’26 WD-03</span></span>
       <nav aria-label="Sections">
         <a href="#check">Check</a>
-        <a href="#journey">Journey</a>
-        <a href="#how">How it works</a>
+        <a href="#journey">Tracking</a>
+        <a href="#how">Encryption</a>
+        <a href="#evidence">Evidence</a>
         <a href="#limits">Limits</a>
       </nav>
       <label class="switch"><input type="checkbox" id="offline" role="switch" /><span class="wide">Simulate offline</span><span class="narrow">Offline</span></label>
     </div>
   </header>
 
-  <main>
-    <section class="hero" aria-labelledby="hero-h">
-      <div class="wrap hero-in">
-        <div class="hero-copy">
-          <p class="eyebrow">Loan pre-assessment prototype</p>
-          <h1 id="hero-h">A loan <span class="nowrap">pre-assessment</span> that keeps your identity in your browser.</h1>
-          <p class="lede">Your PAN, Aadhaar, name and contact details never leave this browser. The server sees five broad ranges, plus an encrypted copy of your figures that it can calculate with but cannot read. The answer is an illustrative, rule-based assessment, not a lender’s decision.</p>
-          <div class="cta">
-            <a class="pill" href="#check">Start the check</a>
-            <a class="text-link" href="#how">How the encryption works</a>
-          </div>
+  <main class="sheet">
+    <section class="note" aria-labelledby="hero-h">
+      <div class="cell intro">
+        <h1 id="hero-h">Your identity never leaves this browser.</h1>
+        <p class="lede">A loan pre-check that ships the bank five broad ranges and one sealed packet it can compute on but cannot open. Every item is declared before it leaves. The answer is an illustrative, rule-based assessment on synthetic data, not a lender’s decision.</p>
+      </div>
+      <nav class="cell service" aria-labelledby="svc-h">
+        <h2 id="svc-h" class="key">Choose how to look at it</h2>
+        <button type="button" id="demo" class="svc primary"><b>See it run</b><span>30 s · sample data</span></button>
+        <a class="svc" href="#check"><b>Try your own figures</b><span>stays here until Run</span></a>
+        <a class="svc" href="#evidence"><b>Engineering evidence</b><span>0 / 165 leaked</span></a>
+      </nav>
+      <div class="cell manifest" aria-labelledby="man-h">
+        <h2 id="man-h" class="key">Declared contents · crossing to the bank</h2>
+        <table class="decl">
+          <caption class="sr">What leaves this browser on a check</caption>
+          <tr class="bl"><th scope="row"><i aria-hidden="true"></i>5 ranges, readable by the bank</th><td id="d-ranges">not sent yet</td></tr>
+          <tr class="pu"><th scope="row"><i aria-hidden="true"></i>1 sealed packet, encrypted here</th><td id="d-sealed">not sent yet</td></tr>
+          <tr class="g"><th scope="row"><i aria-hidden="true"></i>Identifiers</th><td id="d-ids">0 ever</td></tr>
+        </table>
+        <p class="decl-note" id="d-note">Sizes are filled in from the requests that actually leave, never estimated.</p>
+      </div>
+      <div class="cell retained" aria-labelledby="ret-h">
+        <h2 id="ret-h" class="key">Retained in this browser</h2>
+        <p class="held"><span>full name</span> <span>PAN</span> <span>Aadhaar</span> <span>mobile</span> <span>email</span> <span>IFSC</span> <span>pincode</span> <span>exact figures</span></p>
+        <p class="held-note">Identifiers are checked here and refused at the boundary if anything tries to send one. Exact figures leave only inside the sealed packet.</p>
+        <span class="stamp" aria-hidden="true">Retained<br />at origin</span>
+      </div>
+    </section>
+
+    <section class="compare" aria-labelledby="cmp-h">
+      <h2 id="cmp-h" class="part-h">What leaves, compared</h2>
+      <div class="cmp-grid">
+        <div class="cmp typical">
+          <h3 class="key">An illustrative conventional form would send</h3>
+          <p class="cmp-fields">name · date of birth · PAN · Aadhaar · mobile · email · IFSC · pincode · exact income · exact repayments · loan amount · tenure</p>
+          <p class="cmp-total"><b>12</b> readable fields<span id="c-typical"></span></p>
+          <p class="cmp-foot">Built in this page from your form to measure it. It is never sent.</p>
         </div>
-        <figure class="brand" aria-labelledby="brand-c">
-          <svg viewBox="0 0 420 300" class="brand-svg" aria-hidden="true" focusable="false">
-            <rect class="b-srv" x="250" y="0" width="170" height="300" rx="0"/>
-            <line class="b-seam" x1="250" y1="0" x2="250" y2="300"/>
-            <path class="b-line g" d="M54 70 H190"/><line class="b-buf" x1="196" y1="54" x2="196" y2="86"/>
-            <path class="b-line bl" d="M54 150 H250"/><path class="b-line bl d" d="M250 150 H350" stroke-linecap="butt"/>
-            <path class="b-line pu" d="M54 230 H250"/><path class="b-line pu d" d="M250 230 H380" stroke-linecap="butt"/>
-            <rect class="b-hub" x="30" y="44" width="34" height="212" rx="17"/>
-            <circle class="b-stop" cx="350" cy="150" r="9"/><circle class="b-stop" cx="380" cy="230" r="9"/>
-            <g transform="translate(300 230)"><rect x="-14" y="-14" width="28" height="28" rx="6" class="b-pk"/><circle r="6" class="b-seal"/></g>
-            <text class="b-t" x="262" y="24">SERVER</text><text class="b-t ink" x="80" y="24">THIS BROWSER</text>
-          </svg>
-          <figcaption id="brand-c">
-            <span class="leg g"><i></i><b>Stays here.</b> Name, PAN, Aadhaar and contact details end inside this browser.</span>
-            <span class="leg bl"><i></i><b>Sent as ranges.</b> Five broad labels the bank can read, such as “55–85k”.</span>
-            <span class="leg pu"><i></i><b>Sent sealed.</b> Your exact figures, encrypted with a key only this page holds.</span>
-          </figcaption>
-        </figure>
+        <div class="cmp ours">
+          <h3 class="key">DataShadow sent</h3>
+          <ul class="cmp-list" id="c-ours">
+            <li class="idle">Nothing yet. Run the check and each request is listed here with its measured size.</li>
+          </ul>
+          <p class="cmp-total" id="c-proof"><b>0</b> identifiers in any request</p>
+          <p class="cmp-foot">Every row comes from the request log below. <a class="text-link" href="#inspector">Inspect every request</a></p>
+        </div>
       </div>
     </section>
 
     <section id="check" class="check" aria-labelledby="check-h" tabindex="-1">
       <div class="wrap">
-        <div class="sec-row"><h2 id="check-h">Your details</h2><span class="sec-no" aria-hidden="true">01</span></div>
+        <h2 id="check-h" class="part-h">Your details</h2>
         <div class="section-head">
           <p>Five figures decide the assessment. Identity details are optional: add them to see that they are recognised and refused at the boundary.</p>
           <div class="head-side">
@@ -76,7 +94,7 @@
             <h3 id="send-h">Before you send</h3>
             <ul class="send-list">
               <li class="bl"><b>5</b><span>ranges the bank can read · <span id="m-ranges">size shown once the five figures are filled in</span></span></li>
-              <li class="pu"><b>1</b><span>sealed copy of your five figures, unreadable to the server · typically about 314 KB (illustrative until it is sent and measured)</span></li>
+              <li class="pu"><b>1</b><span>sealed copy of your five figures, unreadable to the server · about 307 KB when measured (shown once it is actually sent)</span></li>
               <li class="g"><b>7</b><span>identifiers that never leave: name, PAN, Aadhaar, mobile, email, IFSC, pincode</span></li>
             </ul>
             <details class="preview" id="preview-box" open>
@@ -99,8 +117,8 @@
 
     <section id="journey" class="journey" aria-labelledby="journey-h" tabindex="-1">
       <div class="wrap">
-        <div class="sec-row"><h2 id="journey-h">The journey</h2><span class="sec-no" aria-hidden="true">02</span></div>
-        <p class="journey-lede">Every check follows this map. Green ends inside your browser. Blue crosses the boundary as five ranges. Purple crosses as a sealed packet the server can compute with but cannot open. The stations light up from the real run, and sizes appear only once they are measured.</p>
+        <h2 id="journey-h" class="part-h">Tracking</h2>
+        <p class="journey-lede">Every check follows this route. Green ends inside your browser. Blue crosses the boundary as five ranges. Purple crosses as a sealed packet the server can compute with but cannot open. Each scan below is recorded from the real run, and sizes appear only once they are measured.</p>
         <div class="journey-grid">
           <div id="map" class="map" aria-hidden="true"></div>
           <ol id="board" class="board" aria-label="Where each part of the check is now"></ol>
@@ -110,7 +128,7 @@
 
     <section class="outcome" aria-labelledby="result-h">
       <div class="wrap">
-        <div class="sec-row"><h2 id="result-h" tabindex="-1">Your result</h2><span class="sec-no" aria-hidden="true">03</span></div>
+        <h2 id="result-h" class="part-h" tabindex="-1">Your result</h2>
         <div class="outcome-grid">
           <div id="result" aria-live="polite"><p class="empty">Run the check to see your result here.</p></div>
           <div>
@@ -123,10 +141,10 @@
 
     <section id="how" class="how" aria-labelledby="how-h">
       <div class="wrap">
-        <div class="sec-row"><h2 id="how-h">How the encrypted check works</h2><span class="sec-no" aria-hidden="true">04</span></div>
+        <h2 id="how-h" class="part-h">How the encrypted check works</h2>
         <ol class="steps">
           <li><b>A key is made here.</b> <span>When you run the check, this page creates a key pair. The secret key never leaves the page.</span></li>
-          <li><b>Five figures are locked.</b> <span>Income, repayments, loan, age and tenure are encrypted together into one block of about 314 KB.</span></li>
+          <li><b>Five figures are locked.</b> <span>Income, repayments, loan, age and tenure are encrypted together into one block of about 307 KB.</span></li>
           <li><b>The server computes blind.</b> <span>It multiplies the locked figures by its risk weights. Without the key it cannot read the figures or the answer.</span></li>
           <li><b>The answer is unlocked here.</b> <span>This page decrypts the result and adds it up. The server never sees your score.</span></li>
         </ol>
@@ -134,13 +152,43 @@
           <summary>Technical detail</summary>
           <p>CKKS homomorphic encryption (Microsoft SEAL 4.1 via node-seal): ring dimension 8192, coefficient modulus 60/40/60 bits, scale 2<sup>40</sup>, 128-bit security parameters. The server performs one multiplication by plaintext weights and one rescale: this is levelled encryption for a linear score, not general fully homomorphic computation. The ranges request is checked against a shared contract in this page and again on the server; anything outside it is refused before it is sent. The assessment is a deterministic rule over three checks, and the most cautious one decides: the bank policy on your ranges, the encrypted risk score, and affordability (repayments as a share of income, computed here, with illustrative prototype limits of 40% and 55%). It is not a validated lending model.</p>
         </details>
+        <h3 class="sub-h" id="protects-h">What the encryption protects, and what it does not</h3>
+        <p class="sub-lede">Encryption here protects the applicant’s figures from the bank’s server. It is not designed to protect the bank’s model from the applicant, and the two are separate questions.</p>
+        <table class="protects" aria-labelledby="protects-h">
+          <thead><tr><th scope="col">Property</th><th scope="col">In this prototype</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Input confidentiality</th><td class="yes">Protected</td><td>The five exact figures reach the server only as CKKS ciphertext. The secret key is made in this page and never sent, so the server, its logs and anyone who breaches it hold nothing readable. Identifiers are never sent at all; the five ranges are readable by design.</td></tr>
+            <tr><th scope="row">Model secrecy</th><td class="no">Not protected</td><td>The browser decrypts each figure’s contribution, so an applicant can work out the bank’s risk weights. This harms the bank’s model, not the applicant’s privacy. Hiding a model needs a different design, and even then repeated queries can reveal a linear model.</td></tr>
+            <tr><th scope="row">Output leakage</th><td class="partly">Partly</td><td>The server cannot read the encrypted score or the final assessment, which is decided in this browser. It does see the five ranges, its own policy answer, request sizes and timing.</td></tr>
+            <tr><th scope="row">Integrity</th><td class="no">Not protected</td><td>A dishonest server could return a wrong but well-formed answer. The browser rejects malformed and grossly out-of-range answers only; there is no proof the calculation was done honestly.</td></tr>
+          </tbody>
+        </table>
+        <p class="sub-lede">So why encrypt if the weights can be inferred? Because the risk this problem is about is the applicant’s data being collected and kept. Knowing the weights does not let anyone decrypt a figure.</p>
+      </div>
+    </section>
+
+    <section id="evidence" class="evidence" aria-labelledby="evidence-h" tabindex="-1">
+      <div class="wrap">
+        <h2 id="evidence-h" class="part-h">Engineering evidence</h2>
+        <p class="sub-lede">Recorded results, each linked to its raw output in the repository. Nothing on this page is a projection.</p>
+        <table class="ev">
+          <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Where</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Planted identity values found in browser requests, public production</th><td class="n">0 / 165</td><td><a class="text-link" href="https://github.com/Sree24-ui/snh26-datashadow/blob/main/transformation-2026-12-05/verification/public-production-2026-12-06/README.md">verification, 2026-12-06</a></td></tr>
+            <tr><th scope="row">Same harness against a deliberately leaky form (control)</th><td class="n">55 / 55 leaked</td><td><a class="text-link" href="https://github.com/Sree24-ui/snh26-datashadow/blob/main/harness/evidence/2026-12-06-public-production-80ebc72.json">raw report</a></td></tr>
+            <tr><th scope="row">Encrypted score against the plaintext score, max absolute error over 5 runs</th><td class="n">2.88e-9</td><td>same report</td></tr>
+            <tr><th scope="row">Requests to any host other than this site</th><td class="n">0</td><td>same report</td></tr>
+            <tr><th scope="row">Rate limit on <code>/api/</code> POST</th><td class="n">429 after 120 / 60 s</td><td><a class="text-link" href="https://github.com/Sree24-ui/snh26-datashadow/blob/main/transformation-2026-12-05/verification/public-production-2026-12-06/README.md#rate-limit-after-the-tests-above">burst test</a></td></tr>
+            <tr><th scope="row">Unit, server-boundary and seeded fuzz tests, run in CI with the harness</th><td class="n">vitest + harness</td><td><a class="text-link" href="https://github.com/Sree24-ui/snh26-datashadow/tree/main/tests">tests</a></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
   </main>
 
   <footer id="limits" class="limits">
     <div class="wrap limits-in">
-      <div class="sec-row"><h2 id="limits-h">What this does not protect against</h2><span class="sec-no" aria-hidden="true">05</span></div>
+      <h2 id="limits-h" class="part-h">What this does not protect against</h2>
       <ul>
         <li>The assessment is a deterministic set of rules, not a validated lending model. The bank policy, the risk weights and the affordability limits (40% and 55% of income, illustrative prototype values) are fitted to synthetic data. They are not any lender’s criteria, and an assessment here is not a loan decision or approval.</li>
         <li>The server sees your five ranges, alongside your IP address and the time of the request.</li>

@@ -1,4 +1,92 @@
-# DataShadow Web (SNH'26, WD-03)
+# DataShadow: a loan pre-check where your identity never leaves the browser (SNH'26, WD-03)
+
+![First screen: the consignment note](transformation-2026-12-07/screenshots/after-1440-first.png)
+
+Loan pre-checks usually ask for your PAN, Aadhaar, income and debts, and send all of it to a server in readable form. DataShadow runs the same check, but the browser decides what may leave. Identity stays in the page. The bank's policy receives five broad ranges, about 100 bytes. The exact figures go out once, sealed with a CKKS key made in the page: the server computes the risk score on the ciphertext without being able to read it, and only the browser can decrypt the answer. Every request is shown on screen, and an automated harness checks that none of them carries a planted identity value.
+
+**Live:** https://snh26-datashadow.vercel.app. Production still serves the previous design (`main` @ `80ebc72`) until this branch is merged and deployed. The privacy code is identical on both, so the harness evidence below applies to both.
+
+## For judges: three minutes
+
+1. **Open the page and press *See it run*.** It fills in a synthetic profile and runs the real workflow: the same form, the same egress guard and the same two requests. The result appears in well under a second once the encryption library has loaded.
+2. **Scroll to *Tracking*.** The route map and the scan board show what crossed the boundary: green stays in the browser, blue goes as ranges, purple goes sealed.
+3. **In *Where each part ran*, press *Try sending it anyway* on the KYC row.** The egress guard refuses the identity lookup before anything is sent, and the declared contents at the top change to `0 · 1 refused`.
+4. **Back at the top, read *What leaves, compared*.** An illustrative conventional form would send 12 readable fields. DataShadow lists the two requests it actually sent, with sizes taken from its request log, and counts the sensitive values found in any readable request (0).
+5. **Switch on *Simulate offline* and run it again.** Nothing is estimated: the ranges wait in a one-slot queue, and the result reads *Waiting for the server* until you reconnect.
+6. **Open *Engineering evidence*.** It links the raw harness reports, the tests and the limits.
+
+| After a run | Tracking | Compared |
+|---|---|---|
+| ![Result](transformation-2026-12-07/screenshots/after-1440-after-run.png) | ![Tracking](transformation-2026-12-07/screenshots/after-1440-tracking.png) | ![Compared](transformation-2026-12-07/screenshots/after-compare.png) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph B["Browser (trusted)"]
+    F[Form] --> C["classify.ts<br/>labels + detectors"]
+    C --> P["planner.ts<br/>LOCAL / DERIVED / ENCRYPTED / DENY"]
+    P -->|identity, exact EMI| L["compute.ts<br/>local checks"]
+    P -->|5 ranges| E["egress.ts<br/>only fetch, contract-checked"]
+    P -->|5 exact figures| H["he.ts<br/>CKKS keygen + encrypt"]
+    H --> E
+    P -.->|KYC lookup| X["refused before sending"]
+    D["decision.ts<br/>most cautious check wins"]
+    L --> D
+  end
+  subgraph S["Server (untrusted with identity)"]
+    R["/api/derived<br/>policy on ranges"]
+    Q["/api/encrypted<br/>weights × ciphertext, no key"]
+  end
+  E -->|"≈ 97 B ranges"| R
+  E -->|"≈ 307 KB ciphertext"| Q
+  R -->|band verdict| D
+  Q -->|sealed score| H2["he.ts decrypt"] --> D
+```
+
+## WD-03 requirement → implementation → evidence
+
+Condensed from `ENGINEERING.md` section 2.
+
+| Requirement | Implementation | Evidence |
+|---|---|---|
+| Sensitive-data classification | `src/contract.ts` labels; `src/classify.ts` detectors (PAN, Aadhaar with Verhoeff, mobile, IFSC, pincode, email, DOB); unknown fields are sensitive | `tests/core.test.ts`, `tests/properties.test.ts` (fuzz) |
+| Local computation | EMI, affordability and ID format checks in the browser (`src/compute.ts`) | Harness: 0 of 165 planted values leave |
+| Remote computation | `/api/derived` (policy on ranges), `/api/encrypted` (CKKS weights on ciphertext) | `tests/he.test.ts`; harness: encrypted score within 1e-8 of plaintext |
+| Automatic execution decisions | `src/planner.ts` decides per computation, with a reason shown in the UI | Planner tests and property "never routes sensitive input where the policy forbids, never remote offline" |
+| Data minimisation | Ranges only; exact keys enforced by one shared validator on both ends | Contract property tests; server 422 tests; harness |
+| Functional results without raw transmission | Result from server ranges + local EMI + score decrypted only in the browser | Harness: result rendered, 0 leaks; bench: 200 / 200 labels match |
+| Restricted connectivity | Server work marked QUEUED, one-slot outbox, sent once on reconnect | Harness `offline-then-online` and UI check |
+
+## Verification
+
+- Public production harness (6 Dec, no credentials): 0 of 165 planted values in browser requests, leaky control 55 of 55, 0 external requests. Raw: [`harness/evidence/2026-12-06-public-production-80ebc72.json`](harness/evidence/2026-12-06-public-production-80ebc72.json).
+- This branch, local (7 Dec): 0 / 165 in browser and server, control 55 / 55, 70 / 70 tests, fuzz 10,000 runs, UI fault checks 8 / 8. Raw: [`harness/evidence/2026-12-07-local-final-transformation.json`](harness/evidence/2026-12-07-local-final-transformation.json). Details and the privacy-code hash comparison: [`transformation-2026-12-07/VERIFICATION.md`](transformation-2026-12-07/VERIFICATION.md).
+- Design and technology evaluation (CSS/SVG vs Anime.js vs Three.js vs Blender): [`transformation-2026-12-07/REPORT.md`](transformation-2026-12-07/REPORT.md).
+
+## What the encryption protects, and what it does not
+
+| Property | Status | Why |
+|---|---|---|
+| Input confidentiality | Protected | The server sees only CKKS ciphertext and never holds the key. |
+| Model secrecy | Not protected | The browser learns per-feature contributions, so the weights can be inferred. They are policy, not a secret. |
+| Output leakage | Partly | The score is decrypted only in the browser, but the server's range verdict and request timing are visible to it. |
+| Integrity | Not protected | Nothing proves the server applied the right weights; a malicious server could return a wrong score. |
+
+Encryption is still worth having because the thing that must stay private is the applicant's exact income and debt, not the bank's weights. Ranges alone recover about 85% of the exact risk label; the sealed packet gives the exact answer without the server ever seeing the exact figures.
+
+## Honest limits
+
+- This is a deterministic, illustrative rule-based assessment, not a validated lending model or a lender's decision. Thresholds are prototype values.
+- Linear scoring only, and no result integrity (see the table above).
+- The sealed request is about 3,300 times the size of the ranges request.
+- The CSP needs `unsafe-eval` and `wasm-unsafe-eval` for node-seal; `connect-src 'self'` still holds.
+- This branch has not been run hosted yet; re-run the harness against the deployment after merge.
+- No screen-reader or real-device testing.
+
+---
+
+## Engineering detail
 
 A loan pre-check that keeps your identity in the browser. The browser classifies fields, decides where each computation runs, and the server receives only coarse bands declared in a data contract, plus an encrypted copy of five figures it can compute on but not read. Every byte that leaves is shown on screen and checked by an automated test.
 
@@ -24,7 +112,7 @@ PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a 
 - `harness/egress-test.ts`: plants synthetic identifiers, runs 3 app workflows plus a leaky control x 5 profiles in headless Chromium, and counts planted values seen in requests and in server logs. A deliberately leaky control page must leak all of them, or the test fails.
 
 ## Latest harness result (local, Chromium only)
-App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 7.3e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. UI regression checks (double submit, server error, malformed answers from both endpoints, hung server, request preview equals sent body, invalid input, ten-year-old date of birth, offline then reconnect): 8 of 8. Run on 5 Dec on the product-transformation build (local only); output: `harness/evidence/2026-12-05-local-transformation.json` (each run writes `harness/out/report.json`).
+App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 8.8e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. UI regression checks (double submit, server error, malformed answers from both endpoints, hung server, request preview equals sent body, invalid input, ten-year-old date of birth, offline then reconnect): 8 of 8. Latest run: 7 Dec on the final-transformation build (local only), encrypted score within 8.8e-9; output: `harness/evidence/2026-12-07-local-final-transformation.json` (each run writes `harness/out/report.json`). Previous: 5 Dec, `harness/evidence/2026-12-05-local-transformation.json`, within 7.3e-9.
 
 **Hosted browser run** (Vercel preview deployment, same Chromium, 2 Dec, an older version; the production run on 5 Dec is under Limits, and neither covers the product-transformation build): 0 of 165 planted values appeared in any browser request, 0 external requests, guard blocked 5 of 5, encrypted score within 6.1e-9 of plaintext in 5 of 5, risk refused offline; the local leaky control still leaked 55 of 55. Server logs are not readable on Vercel, so the server-side leak count is not checked in this run (the local run covers it). Run it with `vercel env run -- sh -c 'HARNESS_URL=<preview-url> npx tsx harness/egress-test.ts'`; output goes to `harness/out/report-hosted.json`.
 
@@ -69,4 +157,4 @@ Earlier versions used the CKKS modulus chain 60/40/40/60. One multiply by plaint
 - Linear functions only, no result integrity. See the in-app limits section for the full threat model.
 
 ## Disclosure
-Built with Claude Code (AI-assisted). Third party: node-seal 5.1.7 / Microsoft SEAL (MIT), Vite, TypeScript, Vitest, tsx, Playwright (test only). No web fonts are bundled: the type stacks name Davinci and Helvetica Now and fall back to Georgia and Helvetica Neue/Arial, because those faces are not licensed for this repo. All data is synthetic.
+Built with Claude Code (AI-assisted). Third party: node-seal 5.1.7 / Microsoft SEAL (MIT), Vite, TypeScript, Vitest, tsx, Playwright (test only). Fonts: Archivo and Courier Prime (SIL Open Font License), self-hosted through `@fontsource`, so the page makes no third-party requests. All data is synthetic.
