@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D2 Datasheet</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chivo/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chivo/700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chivo/900.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chivo-mono/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chivo-mono/500.css">
+<style>
+:root{--bg:#fbfbf9;--ink:#0d0d0d;--mute:#555450;--hair:#d7d6d1;--g:#0e5524;--b:#0a4a8f;--p:#522c9a;--srv:#111}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Chivo,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding:18px 0 10px}
+.mk{font:900 22px Chivo;letter-spacing:-.01em}.rev{font:400 13px "Chivo Mono";color:var(--mute)}
+nav a{font:400 14px Chivo;color:inherit;margin-left:22px;text-decoration:none}
+.hero{display:grid;grid-template-columns:5fr 7fr;gap:48px;padding:44px 0 36px;border-bottom:1px solid var(--hair)}
+h1{font:900 clamp(40px,4.6vw,72px)/.95 Chivo;letter-spacing:-.035em;margin:0 0 18px}
+.lede{color:#2a2a28;max-width:44ch;font-size:18px}
+.entries{margin-top:26px;border-top:1px solid var(--ink)}
+.entries a{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:13px 0;border-bottom:1px solid var(--hair);color:inherit;text-decoration:none}
+.entries a b{font:700 18px Chivo}.entries a span{font:400 13px "Chivo Mono";color:var(--mute);grid-row:span 2;align-self:center}
+.entries a small{color:var(--mute);font-size:14px}.entries a:first-child b::after{content:"  →";}
+.entries a:first-child{color:var(--ink)}
+figure{margin:0}.fig{font:500 12px "Chivo Mono";color:var(--mute);margin-top:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th{font:500 12px "Chivo Mono";text-align:left;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 10px 6px 0}
+.tbl td{padding:10px 10px 10px 0;border-bottom:1px solid var(--hair);vertical-align:top}.tbl td.n{font:500 15px "Chivo Mono";text-align:right;font-variant-numeric:tabular-nums}
+.sec{display:grid;grid-template-columns:240px 1fr;gap:40px;padding:34px 0;border-bottom:1px solid var(--hair)}
+h2{font:700 22px/1.2 Chivo;margin:0;letter-spacing:-.01em}.sec p.s{color:var(--mute);font-size:14px;margin:8px 0 0}
+.chip{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:baseline}
+.verdict{font:900 48px/1 Chivo;letter-spacing:-.03em;margin:0 0 6px}
+@media (max-width:760px){.hero,.sec{grid-template-columns:1fr;gap:20px}.wrap{padding:0 18px}nav{display:none}}
+</style>
+<div class="wrap">
+<header><span class="mk">DataShadow</span><span class="rev">DS-03 · private loan pre-check · rev 2026.12</span><nav><a href="#">Run</a><a href="#">Signals</a><a href="#">Evidence</a><a href="#">Limits</a></nav></header>
+<section class="hero">
+ <div><h1>Loan pre-check. Identity never on the wire.</h1>
+ <p class="lede">The bank receives five broad ranges and one encrypted packet it can compute on but cannot read. Your name, PAN and Aadhaar terminate in this browser.</p>
+ <div class="entries">
+  <a href="#"><b>See it run</b><small>Sample profile, real requests, 30 seconds</small><span>RUN</span></a>
+  <a href="#"><b>Try your own figures</b><small>Nothing typed here is stored or sent as-is</small><span>FORM</span></a>
+  <a href="#"><b>Engineering evidence</b><small>Harness 0 / 165 planted values in requests</small><span>EVIDENCE</span></a>
+ </div></div>
+ <figure>
+ <svg viewBox="0 0 700 420" width="100%" role="img" aria-label="Block diagram: browser and bank, separated by the policy boundary">
+  <rect x="0" y="0" width="330" height="420" fill="#efeeea"/><rect x="360" y="0" width="340" height="420" fill="#111"/>
+  <line x1="345" y1="0" x2="345" y2="420" stroke="#0d0d0d" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="16" y="26" font-family="Chivo Mono" font-size="12" fill="#555">U1 · THIS BROWSER (holds key)</text>
+  <text x="376" y="26" font-family="Chivo Mono" font-size="12" fill="#aaa">U2 · BANK SERVER (no key)</text>
+  <text x="300" y="412" font-family="Chivo Mono" font-size="11" fill="#555" text-anchor="end">POLICY BOUNDARY</text>
+  <rect x="30" y="60" width="150" height="300" fill="#fbfbf9" stroke="#0d0d0d"/>
+  <text x="44" y="86" font-family="Chivo" font-weight="700" font-size="15">Profile</text>
+  <g font-family="Chivo Mono" font-size="12"><text x="44" y="122">ID[0..6]</text><text x="44" y="222">RANGE[0..4]</text><text x="44" y="322">FIG[0..4]</text></g>
+  <line x1="180" y1="118" x2="270" y2="118" stroke="#0e5524" stroke-width="5"/><line x1="270" y1="104" x2="270" y2="132" stroke="#0e5524" stroke-width="5"/>
+  <text x="200" y="104" font-family="Chivo Mono" font-size="11" fill="#0e5524">NC · terminates</text>
+  <line x1="180" y1="218" x2="470" y2="218" stroke="#0a4a8f" stroke-width="5"/><text x="200" y="206" font-family="Chivo Mono" font-size="11" fill="#0a4a8f">97 B, readable</text>
+  <rect x="470" y="188" width="110" height="60" fill="#0b1830" stroke="#7cb8ff"/><text x="482" y="222" font-family="Chivo" font-weight="700" font-size="14" fill="#fff">Policy</text>
+  <line x1="180" y1="318" x2="520" y2="318" stroke="#522c9a" stroke-width="5"/><text x="200" y="306" font-family="Chivo Mono" font-size="11" fill="#522c9a">307 KB, CKKS sealed</text>
+  <rect x="520" y="282" width="140" height="72" fill="#1d1430" stroke="#b99cff"/><text x="532" y="312" font-family="Chivo" font-weight="700" font-size="14" fill="#fff">Blind compute</text><text x="532" y="334" font-family="Chivo Mono" font-size="11" fill="#b99cff">ciphertext × weights</text>
+  <path d="M590 354 V392 H200 V340" fill="none" stroke="#b99cff" stroke-width="2" stroke-dasharray="5 4"/><text x="380" y="386" font-family="Chivo Mono" font-size="11" fill="#b99cff">sealed result → opened in U1</text>
+ </svg><figcaption class="fig">FIG 1 · Signal paths. Sizes measured from the last run.</figcaption></figure>
+</section>
+<section class="sec"><div><h2>What leaves the browser</h2><p class="s">Compared with an illustrative conventional form. Measured on the wire.</p></div>
+ <table class="tbl"><tr><th>Field</th><th>Typical form</th><th>DataShadow</th><th style="text-align:right">On the wire</th></tr>
+ <tr><td>Name, PAN, Aadhaar, mobile, email, IFSC, pincode</td><td>Sent, readable</td><td><span class="chip" style="background:var(--g)"></span>Kept in browser</td><td class="n">0 B</td></tr>
+ <tr><td>Age, income, EMIs, loan, tenure</td><td>Sent, exact</td><td><span class="chip" style="background:var(--b)"></span>5 broad ranges</td><td class="n">97 B</td></tr>
+ <tr><td>Exact figures</td><td>Sent, exact</td><td><span class="chip" style="background:var(--p)"></span>Sealed, server cannot read</td><td class="n">307 KB</td></tr></table></section>
+<section class="sec"><div><h2>Result</h2><p class="s">Illustrative, rule-based. Not a lending decision.</p></div>
+ <div><p class="verdict">Likely eligible</p>
+ <table class="tbl"><tr><th>Check</th><th>Where it ran</th><th>Condition</th><th style="text-align:right">Value</th></tr>
+ <tr><td>Rate band</td><td><span class="chip" style="background:var(--b)"></span>Bank, ranges only</td><td>policy table</td><td class="n">9.5–11 %</td></tr>
+ <tr><td>Risk score</td><td><span class="chip" style="background:var(--p)"></span>Bank, encrypted</td><td>linear, CKKS</td><td class="n">0.93</td></tr>
+ <tr><td>Affordability</td><td><span class="chip" style="background:var(--g)"></span>This browser</td><td>≤ 40 % of income</td><td class="n">31 %</td></tr></table></div></section>
+</div></html>

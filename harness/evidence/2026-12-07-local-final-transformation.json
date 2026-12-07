@@ -1,0 +1,237 @@
+{
+  "at": "2026-12-07T06:58:05.752Z",
+  "hosted": null,
+  "serverLogsChecked": true,
+  "summary": {
+    "appWorkflows": 15,
+    "appCanariesPlanted": 165,
+    "appLeakedBrowser": 0,
+    "appLeakedServer": 0,
+    "controlRuns": 5,
+    "controlPlanted": 55,
+    "controlLeakedBrowser": 55,
+    "controlLeakedServer": 55,
+    "external": 0,
+    "encryptedScoreMaxAbsErr": 2.46083009525222e-9,
+    "encryptedRuns": 5,
+    "offlineRiskDenied": true,
+    "guardBlocked": true,
+    "uiChecks": {
+      "double submit sends one bands request": true,
+      "server error shows no result and no estimate, says why, offers a retry, and re-enables the button": true,
+      "malformed server answers (both endpoints) never reach the page as a result": true,
+      "a hung server ends the run within its deadline, with a message and the button back": true,
+      "the request preview shows exactly the bands body that is sent": true,
+      "invalid input marks the field, focuses it and clears the old result": true,
+      "a ten-year-old is rejected, not scored as 18-30": true,
+      "offline is truthful, only the on-screen profile is queued, reconnect sends it once, and the waiting risk check then runs": true
+    }
+  },
+  "rows": [
+    {
+      "scoreErr": 5.6051718821947816e-11,
+      "workflow": "online-check",
+      "seed": 11,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "workflow": "offline-then-online",
+      "seed": 11,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": "offline: Waiting for the server → Illustrative assessment"
+    },
+    {
+      "workflow": "guard-attempt",
+      "seed": 11,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 1,
+      "note": ""
+    },
+    {
+      "workflow": "control-naive",
+      "seed": 11,
+      "requests": 1,
+      "planted": 11,
+      "leakedBrowser": 11,
+      "leakedServer": 11,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "scoreErr": 1.4085821398168719e-10,
+      "workflow": "online-check",
+      "seed": 22,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "workflow": "offline-then-online",
+      "seed": 22,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": "offline: Waiting for the server → Illustrative assessment"
+    },
+    {
+      "workflow": "guard-attempt",
+      "seed": 22,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 1,
+      "note": ""
+    },
+    {
+      "workflow": "control-naive",
+      "seed": 22,
+      "requests": 1,
+      "planted": 11,
+      "leakedBrowser": 11,
+      "leakedServer": 11,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "scoreErr": 4.736926406678776e-10,
+      "workflow": "online-check",
+      "seed": 33,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "workflow": "offline-then-online",
+      "seed": 33,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": "offline: Waiting for the server → Illustrative assessment"
+    },
+    {
+      "workflow": "guard-attempt",
+      "seed": 33,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 1,
+      "note": ""
+    },
+    {
+      "workflow": "control-naive",
+      "seed": 33,
+      "requests": 1,
+      "planted": 11,
+      "leakedBrowser": 11,
+      "leakedServer": 11,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "scoreErr": 2.46083009525222e-9,
+      "workflow": "online-check",
+      "seed": 44,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "workflow": "offline-then-online",
+      "seed": 44,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": "offline: Waiting for the server → Illustrative assessment"
+    },
+    {
+      "workflow": "guard-attempt",
+      "seed": 44,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 1,
+      "note": ""
+    },
+    {
+      "workflow": "control-naive",
+      "seed": 44,
+      "requests": 1,
+      "planted": 11,
+      "leakedBrowser": 11,
+      "leakedServer": 11,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "scoreErr": 8.021733832741518e-10,
+      "workflow": "online-check",
+      "seed": 55,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": ""
+    },
+    {
+      "workflow": "offline-then-online",
+      "seed": 55,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 0,
+      "note": "offline: Waiting for the server → Illustrative assessment"
+    },
+    {
+      "workflow": "guard-attempt",
+      "seed": 55,
+      "requests": 2,
+      "planted": 11,
+      "leakedBrowser": 0,
+      "leakedServer": 0,
+      "blocked": 1,
+      "note": ""
+    },
+    {
+      "workflow": "control-naive",
+      "seed": 55,
+      "requests": 1,
+      "planted": 11,
+      "leakedBrowser": 11,
+      "leakedServer": 11,
+      "blocked": 0,
+      "note": ""
+    }
+  ]
+}

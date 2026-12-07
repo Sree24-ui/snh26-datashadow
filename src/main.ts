@@ -143,6 +143,7 @@ function showFormError(field: string | null, msg: string) {
 function refreshPreview() {
   const r = readProfile();
   $('preview').textContent = 'error' in r ? 'Fill in the five required figures to see it.' : JSON.stringify(derive(r.p), null, 1).replace(/\n\s*/g, '\n  ').replace('\n  }', '\n}');
+  refreshDeclared();
   $('m-ranges').textContent = 'error' in r ? 'size shown once the five figures are filled in' : `${bytes(JSON.stringify(derive(r.p)))}, the exact request body`;
 }
 
@@ -176,6 +177,7 @@ onEgress(show);
  * and their content is checked structurally by the guard and the server instead.
  */
 function refreshProof() {
+  refreshDeclared();
   const el = $('proof');
   const out = egressLog.filter((r) => r.verdict !== 'blocked');
   const plain = out.filter((r) => r.endpoint !== '/api/encrypted');
@@ -187,6 +189,36 @@ function refreshProof() {
   el.textContent = `${leaked.length ? '✕' : '✓'} ${leaked.length} of ${values.length} sensitive values found in ${plain.length} readable request${plain.length === 1 ? '' : 's'}.`
     + (out.length > plain.length ? ` ${out.length - plain.length} carried only ciphertext.` : '')
     + (blocked ? ` ${blocked} blocked before sending.` : '');
+}
+
+
+/**
+ * The declared contents (first screen) and the comparison: every DataShadow figure is read from the egress log of the
+ * current run, never estimated. The conventional-form side is built here from the form only to measure it; it is never sent.
+ */
+function refreshDeclared() {
+  const since = current?.t0 ?? Infinity;
+  const mine = egressLog.filter((r) => r.at >= since);
+  const ok = (ep: string) => mine.filter((r) => r.endpoint === ep && r.verdict === 'sent' && !r.errors.length).at(-1);
+  const rb = ok('/api/derived'), eb = ok('/api/encrypted');
+  $('d-ranges').textContent = rb ? `${bytes(rb.body)} sent` : current ? 'not sent' : 'not sent yet';
+  $('d-sealed').textContent = eb ? `${bytes(eb.body)} sent` : current ? 'not sent' : 'not sent yet';
+  const blocked = mine.filter((r) => r.verdict === 'blocked').length;
+  $('d-ids').textContent = blocked ? `0 · ${blocked} refused` : '0 ever';
+  const typical = Object.fromEntries(PROFILE_FIELDS.map((f) => [f.key, val(f.key)]));
+  $('c-typical').textContent = Object.values(typical).some(Boolean) ? ` · ${bytes(JSON.stringify(typical))} for this profile` : '';
+  const list = $('c-ours');
+  if (!mine.length) { list.replaceChildren(h('li', 'idle', 'Nothing yet. Run the check and each request is listed here with its measured size.')); return; }
+  list.replaceChildren(...mine.map((r) => {
+    const sealed = r.endpoint === '/api/encrypted';
+    const kind = r.verdict === 'blocked' ? 'blocked' : sealed ? 'pu' : 'bl';
+    const what = r.verdict === 'blocked' ? 'Refused before sending: identity lookup' : sealed ? 'Sealed packet, ciphertext only' : 'Five ranges, readable';
+    return h('li', kind, h('span', '', what), h('b', '', r.verdict === 'blocked' ? 'never sent' : bytes(r.body)));
+  }));
+  const values = PROFILE_FIELDS.filter((f) => f.sensitive).map((f) => val(f.key)).filter((v) => v.length >= 4);
+  const plain = mine.filter((r) => r.verdict !== 'blocked' && r.endpoint !== '/api/encrypted');
+  const leaked = values.filter((v) => plain.some((r) => r.body.includes(v))).length;
+  $('c-proof').replaceChildren(h('b', '', String(leaked)), ` of ${values.length} sensitive values in any readable request`);
 }
 
 // ---------- the run ----------
@@ -480,11 +512,16 @@ function renderPlan() {
       btn.type = 'button';
       btn.addEventListener('click', async () => {
         try { await send('/api/derived', { fullName: val('fullName'), pan: val('pan') }, parseDerivedResponse); status.textContent = 'Unexpected: the request was sent.'; }
-        catch (e) { status.textContent = e instanceof EgressBlocked ? 'Refused by the egress guard before sending. The blocked attempt is listed under “Inspect every request”.' : failure(e, 'request'); }
+        catch (e) {
+          if (e instanceof EgressBlocked) btn.closest('.row')?.classList.add('refused');
+          status.textContent = e instanceof EgressBlocked ? 'Refused by the egress guard before sending. The blocked attempt is listed under “Inspect every request”.' : failure(e, 'request');
+        }
       });
       out = h('span', 'kyc', btn, status);
     }
-    rows.push(h('li', 'row', h('div', 'row-head', h('b', '', c.title), chip(w)), h('p', 'why', why), out ? h('div', 'out', out) : ''));
+    const li = h('li', 'row', h('div', 'row-head', h('b', '', c.title), chip(w)), h('p', 'why', why), out ? h('div', 'out', out) : '');
+    if (c.id === 'kyc-lookup' && egressLog.some((r) => r.verdict === 'blocked' && r.at >= (current?.t0 ?? Infinity))) li.classList.add('refused');
+    rows.push(li);
   }
   el.replaceChildren(h('ol', 'rows', ...rows));
 }
@@ -498,6 +535,8 @@ if (matchMedia('(max-width: 800px)').matches) $<HTMLDetailsElement>('preview-box
 $('offline').addEventListener('change', (e) => { net.online = !(e.target as HTMLInputElement).checked; if (net.online) void reconnect(); });
 window.addEventListener('online', () => void reconnect());
 $('load').addEventListener('click', loadSynthetic);
+// "See it run": the genuine workflow on a synthetic profile. Same form, same guard, same requests as a manual run.
+$('demo').addEventListener('click', () => { if (runBtn.disabled) return; loadSynthetic(); form.requestSubmit(); });
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   if (runBtn.disabled) return; // one run at a time; every step below has a deadline, so this always comes back
