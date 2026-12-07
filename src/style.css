@@ -90,6 +90,8 @@ button:disabled:hover { background: var(--ink); color: var(--sheet); }
 /* The stamp: the one ornament, and it states a fact. It lands once when the page opens. */
 .stamp { position: absolute; right: var(--cell-pad); bottom: var(--s-5); transform: rotate(-7deg); padding: 8px 12px; border: 3px double var(--print); color: var(--print); font: 800 14px/1.1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; text-align: center; mix-blend-mode: multiply; animation: stamp .45s cubic-bezier(.2, .9, .2, 1) .5s both; }
 @keyframes stamp { from { transform: rotate(-7deg) scale(1.6); opacity: 0; } }
+/* The refusal stamp: the same mark in refusal red, set only when the guard has actually refused the KYC lookup. */
+#plan .row.refused::after { content: "Refused at origin"; grid-column: 1 / -1; justify-self: end; margin-top: var(--s-2); max-width: 9.5em; padding: 6px 10px; border: 3px double var(--signal); color: var(--signal); font: 800 13px/1.1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; text-align: center; transform: rotate(-7deg); mix-blend-mode: multiply; pointer-events: none; animation: stamp .35s cubic-bezier(.2, .9, .2, 1) both; }
 
 /* ---------- comparison ---------- */
 .compare { padding: var(--cell-pad); }
@@ -405,4 +407,21 @@ input[aria-invalid=true] { border-bottom: 3px solid var(--signal); background: v
   .ev thead { display: none; }
   .ev td:last-child { white-space: normal; }
 }
-@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } .stage::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .stamp, #plan .row.refused::after { animation: none; } .stage::before { transition: none; } }
+
+/* The sealed packet beside its specification (datasheet clarity: labels in red keys, values in the typewriter face). */
+.packet-fig { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: var(--s-8); align-items: start; margin-block: var(--s-6) var(--s-8); }
+.packet { position: relative; display: grid; gap: var(--s-3); padding: var(--s-5) var(--s-5) var(--s-4); border: 1.5px solid var(--flow-encrypted); background: var(--paper); }
+.pk-k { font: 600 var(--text-small)/1.3 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--flow-encrypted); }
+.pk-f { display: grid; gap: 9px; }
+.pk-f i { display: grid; grid-template-columns: 11ch minmax(0, 1fr); align-items: center; font: 400 13px/1.2 var(--font-mono); font-style: normal; color: var(--graphite); }
+.pk-f i::after { content: ""; height: 6px; width: var(--w, 70%); background: repeating-linear-gradient(90deg, var(--flow-encrypted) 0 3px, transparent 3px 5px); }
+.pk-f i:nth-child(2) { --w: 88%; } .pk-f i:nth-child(3) { --w: 54%; } .pk-f i:nth-child(4) { --w: 38%; } .pk-f i:nth-child(5) { --w: 62%; }
+.pk-foot { font: 400 var(--text-small)/1.4 var(--font-mono); color: var(--graphite); border-top: 1px dashed var(--vellum); padding: var(--s-3) 72px 0 0; }
+.pk-seal { position: absolute; bottom: -24px; right: 18px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 3px double var(--flow-encrypted); background: var(--sheet); color: var(--flow-encrypted); font: 700 12px/1 var(--font-mono); letter-spacing: .04em; transform: rotate(-8deg); }
+.spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: var(--rule); }
+.spec div { display: grid; gap: 2px; padding: 10px 16px 10px 0; border-bottom: var(--hair); }
+.spec dt { font: 600 12px/1.3 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--print); }
+.spec dd { font: 400 15px/1.4 var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }
+@media (max-width: 900px) { .packet-fig { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .spec { grid-template-columns: minmax(0, 1fr); } }

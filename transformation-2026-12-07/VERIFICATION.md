@@ -23,13 +23,14 @@
 | 11 | Network | Same-origin only: the HTML, one JS file, one CSS file, five woff2 fonts, the lazy encryption chunk, and the two API POSTs. No external requests (the harness also counts 0) |
 | 12 | Sensitive values in requests | Harness 0 / 165 (browser and server). The on-page check reports 0 of 11 for the demo profile |
 | 13 | Bundle and load | See [REPORT.md §6](REPORT.md#6-bundle-and-load-impact): +3.2 kB gzipped of HTML, CSS and JS, +80.4 kB of fonts. On slow 4G: FCP 688–760 → 820–928 ms; load event 755–843 → 1,304–1,315 ms |
+| 15 | Refinement pass (sealed packet, refusal stamp, copy) | Re-ran build, 70 / 70 tests and the harness (PASS, above). Five widths: overflow 0, no console errors; after *Try sending it anyway* the KYC row gets `.refused` and the stamp sits below the status text at every width. The stamp animation is off under reduced motion. Packet parameters checked against `src/he.ts` (8192, 60/40/60, 2^40, tc128) |
 | 14 | 3D / WebGL | No 3D shipped. The Three.js prototype's no-WebGL fallback was tested in isolation (`?nogl` → the static SVG scene) |
 
 Harness details (row 4):
 - `appLeakedBrowser` 0 and `appLeakedServer` 0 of 165 planted values, over 15 workflows.
 - Control: 55 / 55 leaked.
 - `external`: 0.
-- Encrypted against plaintext score: max abs error 8.8e-9 over 5 runs.
+- Encrypted against plaintext score: max abs error 2.5e-9 over 5 runs (earlier runs today: 8.5e-9 and 8.8e-9).
 - `offlineRiskDenied` and `guardBlocked`: both true.
 - UI fault checks: 8 / 8.
 - Raw report: [`harness/evidence/2026-12-07-local-final-transformation.json`](../harness/evidence/2026-12-07-local-final-transformation.json).

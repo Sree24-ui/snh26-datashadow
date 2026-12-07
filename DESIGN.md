@@ -126,7 +126,7 @@ components:
 
 **Creative North Star: "The Consignment Note"**
 
-The whole page is one waybill sheet lying on a desk. Header, main and footer are a single continuous document on sheet stock, framed and divided by the form's own red print. Content sits in ruled cells, not cards: every boundary is a printed rule shared between neighbours. Printed form text (field keys, numbering, document id, the stamp) is red; anything filled in or measured (byte sizes, figures, request bodies, input values) is typewritten in Courier Prime; everything else is one grotesque, Archivo.
+The whole page is one data manifest lying on a desk. Header, main and footer are a single continuous document on sheet stock, framed and divided by the form's own red print. Content sits in ruled cells, not cards: every boundary is a printed rule shared between neighbours. Printed form text (field keys, numbering, document id, the stamp) is red; anything filled in or measured (byte sizes, figures, request bodies, input values) is typewritten in Courier Prime; everything else is one grotesque, Archivo.
 
 Colour beyond the print is reserved for data: green, blue and purple each mean exactly one route, and always sit beside the words that say it. The bank's side of the route map is the only dark plane on the page. Motion is limited to the stamp landing once and to scan states driven by real run state.
 
@@ -155,7 +155,7 @@ Warm off-white paper and near-black ink, one print red, and three dark data colo
 
 ### Neutral
 - **Desk Grey** (desk): only the margins beside the sheet.
-- **Waybill Sheet** (sheet): the document surface.
+- **Manifest Sheet** (sheet): the document surface.
 - **Carbon Ink** (ink): text, filled entries, primary buttons, hubs.
 - **Bone** (bone): the browser plane of the route map.
 - **Vellum** (vellum): 1px hairlines between rows and metrics.
@@ -229,13 +229,18 @@ Square corners throughout (0px on buttons, inputs, cells, chips, panels); 2px on
 - Archivo 600 15px ink links in the header; hover underlines in print red. Hidden under 1080px. The offline switch is a square ink-bordered track with a square thumb.
 
 ### The Tick-Box (signature mark)
-A drawn 12px square with a 1.5px currentColor border. Filled means yes or done, a diagonal strike means no or failed, half-filled means partly or in progress, dashed means queued. Used in the protection table and the tracking board; the service rows carry an empty 20px box, filled for the primary route.
+A drawn 12px square with a 1.5px currentColor border. Filled means yes or done, a diagonal strike means no or failed, half-filled means partly or in progress, dashed means queued. Used in the protection table and the route board; the service rows carry an empty 20px box, filled for the primary route.
 
 ### The Stamp
 A double 3px print-red border, Archivo 800 14px uppercase, rotated -7deg, multiply blend. It lands once on load (scale 1.6 to 1, 0.45s, 0.5s delay); static under reduced motion and inline under 640px.
 
+The refusal stamp is the same mark in refusal red (13px, "Refused at origin"). It is set on the KYC row only after the egress guard has actually refused the lookup, sits below the row's status text, and lands in 0.35s with no delay (static under reduced motion). Only these two stamps exist: one states what is kept, the other what was refused.
+
+### The Sealed Packet
+The encrypted path's figure in the encryption section: a paper cell with a 1.5px purple border, a purple key "Sealed packet", the five field names in graphite Courier Prime, each followed by a 6px dashed purple bar standing in for ciphertext, and a 56px double-bordered purple seal reading CKKS on the bottom edge. Beside it, a two-column specification list (print-red keys, Courier Prime values) states only parameters read from `src/he.ts`. The packet never shows a value or a size it did not measure.
+
 ### Route Map and Scan Bars
-An SVG transit map in two hand-laid geometries (horizontal above 1080px, vertical below): bone browser plane, server-black bank plane, a dashed print-red seam labelled PRIVACY BOUNDARY. Lines are 9px in the flow colours (-d twins on the dark plane); active segments march, queued segments dot, failed segments turn refusal red. The tracking board under it gives each stage a 5px flow-colour bar that fills from 12% as real run state advances. All map and bar motion stops under prefers-reduced-motion.
+An SVG transit map in two hand-laid geometries (horizontal above 1080px, vertical below): bone browser plane, server-black bank plane, a dashed print-red seam labelled PRIVACY BOUNDARY. Lines are 9px in the flow colours (-d twins on the dark plane); active segments march, queued segments dot, failed segments turn refusal red. The route board under it gives each stage a 5px flow-colour bar that fills from 12% as real run state advances. All map and bar motion stops under prefers-reduced-motion.
 
 ## Do's and Don'ts
 
@@ -251,4 +256,4 @@ An SVG transit map in two hand-laid geometries (horizontal above 1080px, vertica
 - **Don't** set prose or headings in Courier Prime.
 - **Don't** give green, blue or purple a second meaning.
 - **Don't** add a second dark surface outside the route map's bank plane.
-- **Don't** add a second ornament or entrance animation beside the stamp.
+- **Don't** add an ornament or entrance animation beyond the two stamps; the refusal stamp appears only on a real refusal.

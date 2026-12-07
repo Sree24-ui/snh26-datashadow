@@ -512,11 +512,16 @@ function renderPlan() {
       btn.type = 'button';
       btn.addEventListener('click', async () => {
         try { await send('/api/derived', { fullName: val('fullName'), pan: val('pan') }, parseDerivedResponse); status.textContent = 'Unexpected: the request was sent.'; }
-        catch (e) { status.textContent = e instanceof EgressBlocked ? 'Refused by the egress guard before sending. The blocked attempt is listed under “Inspect every request”.' : failure(e, 'request'); }
+        catch (e) {
+          if (e instanceof EgressBlocked) btn.closest('.row')?.classList.add('refused');
+          status.textContent = e instanceof EgressBlocked ? 'Refused by the egress guard before sending. The blocked attempt is listed under “Inspect every request”.' : failure(e, 'request');
+        }
       });
       out = h('span', 'kyc', btn, status);
     }
-    rows.push(h('li', 'row', h('div', 'row-head', h('b', '', c.title), chip(w)), h('p', 'why', why), out ? h('div', 'out', out) : ''));
+    const li = h('li', 'row', h('div', 'row-head', h('b', '', c.title), chip(w)), h('p', 'why', why), out ? h('div', 'out', out) : '');
+    if (c.id === 'kyc-lookup' && egressLog.some((r) => r.verdict === 'blocked' && r.at >= (current?.t0 ?? Infinity))) li.classList.add('refused');
+    rows.push(li);
   }
   el.replaceChildren(h('ol', 'rows', ...rows));
 }

@@ -9,17 +9,20 @@ Loan pre-checks usually ask for your PAN, Aadhaar, income and debts, and send al
 ## For judges: three minutes
 
 1. **Open the page and press *See it run*.** It fills in a synthetic profile and runs the real workflow: the same form, the same egress guard and the same two requests. The result appears in well under a second once the encryption library has loaded.
-2. **Scroll to *Tracking*.** The route map and the scan board show what crossed the boundary: green stays in the browser, blue goes as ranges, purple goes sealed.
-3. **In *Where each part ran*, press *Try sending it anyway* on the KYC row.** The egress guard refuses the identity lookup before anything is sent, and the declared contents at the top change to `0 · 1 refused`.
+2. **Scroll to *Route of every check*.** The route map and the scan board show what crossed the boundary: green stays in the browser, blue goes as ranges, purple goes sealed.
+3. **In *Where each part ran*, press *Try sending it anyway* on the KYC row.** The egress guard refuses the identity lookup before anything is sent, a *Refused at origin* stamp lands on the row, and the declared contents at the top change to `0 · 1 refused`.
 4. **Back at the top, read *What leaves, compared*.** An illustrative conventional form would send 12 readable fields. DataShadow lists the two requests it actually sent, with sizes taken from its request log, and counts the sensitive values found in any readable request (0).
 5. **Switch on *Simulate offline* and run it again.** Nothing is estimated: the ranges wait in a one-slot queue, and the result reads *Waiting for the server* until you reconnect.
 6. **Open *Engineering evidence*.** It links the raw harness reports, the tests and the limits.
 
-| After a run | Tracking | Compared |
+| After a run | Route | Compared |
 |---|---|---|
 | ![Result](transformation-2026-12-07/screenshots/after-1440-after-run.png) | ![Tracking](transformation-2026-12-07/screenshots/after-1440-tracking.png) | ![Compared](transformation-2026-12-07/screenshots/after-compare.png) |
 
 ## Architecture
+
+![The sealed packet and its specification](transformation-2026-12-07/screenshots/after-packet-1440.png)
+
 
 ```mermaid
 flowchart LR
@@ -112,7 +115,7 @@ PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a 
 - `harness/egress-test.ts`: plants synthetic identifiers, runs 3 app workflows plus a leaky control x 5 profiles in headless Chromium, and counts planted values seen in requests and in server logs. A deliberately leaky control page must leak all of them, or the test fails.
 
 ## Latest harness result (local, Chromium only)
-App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 8.8e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. UI regression checks (double submit, server error, malformed answers from both endpoints, hung server, request preview equals sent body, invalid input, ten-year-old date of birth, offline then reconnect): 8 of 8. Latest run: 7 Dec on the final-transformation build (local only), encrypted score within 8.8e-9; output: `harness/evidence/2026-12-07-local-final-transformation.json` (each run writes `harness/out/report.json`). Previous: 5 Dec, `harness/evidence/2026-12-05-local-transformation.json`, within 7.3e-9.
+App: 0 of 165 planted values left the browser or reached the server, 0 external requests, guard blocked the forced attempt 5 of 5. Encrypted risk score matched the plaintext reference within 2.5e-9 in 5 of 5 runs, and is refused while offline. Control: 55 of 55 leaked. UI regression checks (double submit, server error, malformed answers from both endpoints, hung server, request preview equals sent body, invalid input, ten-year-old date of birth, offline then reconnect): 8 of 8. Latest run: 7 Dec on the final-transformation build (local only), encrypted score within 2.5e-9; output: `harness/evidence/2026-12-07-local-final-transformation.json` (each run writes `harness/out/report.json`). Previous: 5 Dec, `harness/evidence/2026-12-05-local-transformation.json`, within 7.3e-9.
 
 **Hosted browser run** (Vercel preview deployment, same Chromium, 2 Dec, an older version; the production run on 5 Dec is under Limits, and neither covers the product-transformation build): 0 of 165 planted values appeared in any browser request, 0 external requests, guard blocked 5 of 5, encrypted score within 6.1e-9 of plaintext in 5 of 5, risk refused offline; the local leaky control still leaked 55 of 55. Server logs are not readable on Vercel, so the server-side leak count is not checked in this run (the local run covers it). Run it with `vercel env run -- sh -c 'HARNESS_URL=<preview-url> npx tsx harness/egress-test.ts'`; output goes to `harness/out/report-hosted.json`.
 

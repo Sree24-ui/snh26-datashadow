@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-07T06:52:38.775Z",
+  "at": "2026-12-07T06:58:05.752Z",
   "hosted": null,
   "serverLogsChecked": true,
   "summary": {
@@ -12,7 +12,7 @@
     "controlLeakedBrowser": 55,
     "controlLeakedServer": 55,
     "external": 0,
-    "encryptedScoreMaxAbsErr": 8.757499614375774e-9,
+    "encryptedScoreMaxAbsErr": 2.46083009525222e-9,
     "encryptedRuns": 5,
     "offlineRiskDenied": true,
     "guardBlocked": true,
@@ -29,7 +29,7 @@
   },
   "rows": [
     {
-      "scoreErr": 1.5299905786747559e-9,
+      "scoreErr": 5.6051718821947816e-11,
       "workflow": "online-check",
       "seed": 11,
       "requests": 2,
@@ -70,7 +70,7 @@
       "note": ""
     },
     {
-      "scoreErr": 6.488559134432137e-9,
+      "scoreErr": 1.4085821398168719e-10,
       "workflow": "online-check",
       "seed": 22,
       "requests": 2,
@@ -111,7 +111,7 @@
       "note": ""
     },
     {
-      "scoreErr": 8.757499614375774e-9,
+      "scoreErr": 4.736926406678776e-10,
       "workflow": "online-check",
       "seed": 33,
       "requests": 2,
@@ -152,7 +152,7 @@
       "note": ""
     },
     {
-      "scoreErr": 1.217858536239902e-9,
+      "scoreErr": 2.46083009525222e-9,
       "workflow": "online-check",
       "seed": 44,
       "requests": 2,
@@ -193,7 +193,7 @@
       "note": ""
     },
     {
-      "scoreErr": 5.044270556808783e-10,
+      "scoreErr": 8.021733832741518e-10,
       "workflow": "online-check",
       "seed": 55,
       "requests": 2,
