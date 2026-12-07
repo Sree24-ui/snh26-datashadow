@@ -65,6 +65,7 @@ Condensed from `ENGINEERING.md` section 2.
 
 - Public production harness (6 Dec, no credentials): 0 of 165 planted values in browser requests, leaky control 55 of 55, 0 external requests. Raw: [`harness/evidence/2026-12-06-public-production-80ebc72.json`](harness/evidence/2026-12-06-public-production-80ebc72.json).
 - This branch, local (7 Dec): 0 / 165 in browser and server, control 55 / 55, 70 / 70 tests, fuzz 10,000 runs, UI fault checks 8 / 8. Raw: [`harness/evidence/2026-12-07-local-final-transformation.json`](harness/evidence/2026-12-07-local-final-transformation.json). Details and the privacy-code hash comparison: [`transformation-2026-12-07/VERIFICATION.md`](transformation-2026-12-07/VERIFICATION.md).
+- Final page screenshots at 1440 px and 375 px, after a demo run and a KYC refusal: [`transformation-2026-12-07/screenshots/final/`](transformation-2026-12-07/screenshots/final/).
 - Design and technology evaluation (CSS/SVG vs Anime.js vs Three.js vs Blender): [`transformation-2026-12-07/REPORT.md`](transformation-2026-12-07/REPORT.md).
 
 ## What the encryption protects, and what it does not
