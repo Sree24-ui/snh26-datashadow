@@ -66,6 +66,7 @@ Condensed from `ENGINEERING.md` section 2.
 - Public production harness (7 Dec, `ebd3be1`, no credentials): 0 of 165 planted values in browser requests, leaky control 55 of 55, 0 external requests, encrypted score within 8.07e-9. Raw: [`harness/evidence/2026-12-07-public-production-ebd3be1.json`](harness/evidence/2026-12-07-public-production-ebd3be1.json); method and scope: [`transformation-2026-12-07/PRODUCTION-HARNESS.md`](transformation-2026-12-07/PRODUCTION-HARNESS.md). Previous design, 6 Dec: [`2026-12-06-public-production-80ebc72.json`](harness/evidence/2026-12-06-public-production-80ebc72.json).
 - Same build, local (7 Dec): 0 / 165 in browser and server, control 55 / 55, 70 / 70 tests, fuzz 10,000 runs, UI fault checks 8 / 8. Raw: [`harness/evidence/2026-12-07-local-final-transformation.json`](harness/evidence/2026-12-07-local-final-transformation.json). Details and the privacy-code hash comparison: [`transformation-2026-12-07/VERIFICATION.md`](transformation-2026-12-07/VERIFICATION.md).
 - Final page screenshots at 1440 px and 375 px, after a demo run and a KYC refusal: [`transformation-2026-12-07/screenshots/final/`](transformation-2026-12-07/screenshots/final/).
+- Spatial route (Three.js, lazy, with the SVG map as fallback; add `?flat` to the URL to skip it): screenshots, recording, bundle and performance measurements in [`threejs-2026-12-07/REPORT.md`](threejs-2026-12-07/REPORT.md).
 - Design and technology evaluation (CSS/SVG vs Anime.js vs Three.js vs Blender): [`transformation-2026-12-07/REPORT.md`](transformation-2026-12-07/REPORT.md).
 
 ## What the encryption protects, and what it does not
@@ -113,6 +114,7 @@ PW_CHROMIUM=<path to an installed chromium> pnpm harness   # egress test with a 
 - `src/egress.ts`: the only code that calls `fetch`. Validates against the contract first, gives every request a deadline, and returns an answer only after it passes a strict shape check (`src/validate.ts`).
 - `src/decision.ts`: the one rule that turns the three checks into a result.
 - `server/handler.ts`: re-validates with the same rules and scores bands against a server-held policy table.
+- `src/spatial.ts`, `src/scene3d.ts`: the optional 3D view of the route. Presentation only: they read the journey snapshot (run states and measured sizes) and never send a request or see a form value.
 - `harness/egress-test.ts`: plants synthetic identifiers, runs 3 app workflows plus a leaky control x 5 profiles in headless Chromium, and counts planted values seen in requests and in server logs. A deliberately leaky control page must leak all of them, or the test fails.
 
 ## Latest harness result (local, Chromium only)

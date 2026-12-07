@@ -10,6 +10,7 @@ import { parseDerivedResponse, parseEncryptedResponse } from './validate.js';
 import { outbox } from './queue.js';
 import { syntheticProfile } from './synthetic.js';
 import { renderJourney, type Snap, type St } from './journey.js';
+import { updateSpatial } from './spatial.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 type Kid = Node | string;
@@ -346,12 +347,14 @@ function drawJourney() {
   const idText = `${ids ? `${ids} identifier${ids === 1 ? '' : 's'} entered; none` : 'Identity details'} can leave: the guard refuses them.`;
   if (!run) {
     const i: St = 'idle';
-    renderJourney($('map'), $('board'), { run: false, blueOut: i, policy: i, blueBack: i, afford: i, seal: i, purpleOut: i, compute: i, purpleBack: i, unseal: i, result: i, kyc, board: [
+    const idle: Snap = { run: false, blueOut: i, policy: i, blueBack: i, afford: i, seal: i, purpleOut: i, compute: i, purpleBack: i, unseal: i, result: i, kyc, board: [
       { stage: 'Identity', where: 'this browser', state: 'done', text: idText, line: 'g' },
       { stage: 'Five ranges', where: 'to bank policy', state: 'idle', line: 'bl', text: 'Not sent yet. The exact body is shown in “Before you send”.' },
       { stage: 'Sealed packet', where: 'to blind compute', state: 'idle', line: 'pu', text: 'Not sent yet. Your exact figures, encrypted with a key made in this page.' },
       { stage: 'Assessment', where: 'this browser', state: 'idle', line: 'hub', text: 'Run the check to start the journey.' },
-    ] });
+    ] };
+    renderJourney($('map'), $('board'), idle);
+    updateSpatial(idle);
     return;
   }
   const { aff, d, status } = statusOf(run);
@@ -396,6 +399,7 @@ function drawJourney() {
     { stage: 'Assessment', where: 'this browser', line: 'hub', state: snap.result, text: d.status === 'final' ? `${OUTCOME[d.outcome].title}. See your result below.` : status === 'unavailable' ? 'No result: one check could not be completed.' : status === 'pending' ? 'No result yet. Nothing is estimated.' : 'Working…' },
   ];
   renderJourney($('map'), $('board'), snap);
+  updateSpatial(snap);
 }
 
 function affordability(run: Run) {

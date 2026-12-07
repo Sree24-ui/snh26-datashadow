@@ -119,6 +119,28 @@
       <div class="wrap">
         <h2 id="journey-h" class="part-h">Route of every check</h2>
         <p class="journey-lede">Every check follows this route. Green ends inside your browser. Blue crosses the boundary as five ranges. Purple crosses as a sealed packet the server can compute with but cannot open. Each scan below is recorded from the real run, and sizes appear only once they are measured.</p>
+        <div class="spatial">
+          <div class="sp-bar">
+            <div class="sp-stages" role="group" aria-label="Look at one stage of the route">
+              <button type="button" data-stage="overview" aria-pressed="true">Overview</button>
+              <button type="button" data-stage="browser" aria-pressed="false">1 Browser</button>
+              <button type="button" data-stage="policy" aria-pressed="false">2 Bank policy</button>
+              <button type="button" data-stage="compute" aria-pressed="false">3 Sealed computation</button>
+              <button type="button" data-stage="result" aria-pressed="false">4 Result returns</button>
+              <button type="button" data-stage="kyc" aria-pressed="false">5 KYC refusal</button>
+            </div>
+            <div class="sp-acts">
+              <button type="button" id="sp-replay" class="ghost small" disabled>Replay the last run</button>
+              <button type="button" id="sp-mode" class="ghost small">Show the spatial view</button>
+            </div>
+          </div>
+          <div id="sp-host" class="sp-host"><div id="sp-overlay" class="sp-overlay" aria-hidden="true"></div></div>
+          <p id="sp-note" class="sp-note" role="status" hidden></p>
+          <div class="sp-panel">
+            <div aria-live="polite"><h3 id="sp-title" class="sp-title"></h3><p id="sp-text"></p></div>
+            <p id="sp-live" class="sp-live"></p>
+          </div>
+        </div>
         <div class="journey-grid">
           <div id="map" class="map" aria-hidden="true"></div>
           <ol id="board" class="board" aria-label="Where each part of the check is now"></ol>
