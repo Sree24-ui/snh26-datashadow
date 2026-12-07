@@ -1,0 +1,41 @@
+┌─────────┬───────────────────────┬───────────────────────┬──────┬──────────┬─────────┬───────────────┬──────────────┬─────────┐
+│ (index) │ scoreErr              │ workflow              │ seed │ requests │ planted │ leakedBrowser │ leakedServer │ blocked │
+├─────────┼───────────────────────┼───────────────────────┼──────┼──────────┼─────────┼───────────────┼──────────────┼─────────┤
+│ 0       │ 2.1900772306793215e-9 │ 'online-check'        │ 11   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 1       │ undefined             │ 'offline-then-online' │ 11   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 2       │ undefined             │ 'guard-attempt'       │ 11   │ 2        │ 11      │ 0             │ null         │ 1       │
+│ 3       │ undefined             │ 'control-naive'       │ 11   │ 1        │ 11      │ 11            │ 11           │ 0       │
+│ 4       │ 9.203467987717318e-10 │ 'online-check'        │ 22   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 5       │ undefined             │ 'offline-then-online' │ 22   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 6       │ undefined             │ 'guard-attempt'       │ 22   │ 2        │ 11      │ 0             │ null         │ 1       │
+│ 7       │ undefined             │ 'control-naive'       │ 22   │ 1        │ 11      │ 11            │ 11           │ 0       │
+│ 8       │ 7.126898182718833e-9  │ 'online-check'        │ 33   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 9       │ undefined             │ 'offline-then-online' │ 33   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 10      │ undefined             │ 'guard-attempt'       │ 33   │ 2        │ 11      │ 0             │ null         │ 1       │
+│ 11      │ undefined             │ 'control-naive'       │ 33   │ 1        │ 11      │ 11            │ 11           │ 0       │
+│ 12      │ 8.073836432753723e-9  │ 'online-check'        │ 44   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 13      │ undefined             │ 'offline-then-online' │ 44   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 14      │ undefined             │ 'guard-attempt'       │ 44   │ 2        │ 11      │ 0             │ null         │ 1       │
+│ 15      │ undefined             │ 'control-naive'       │ 44   │ 1        │ 11      │ 11            │ 11           │ 0       │
+│ 16      │ 3.9497246029363e-9    │ 'online-check'        │ 55   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 17      │ undefined             │ 'offline-then-online' │ 55   │ 2        │ 11      │ 0             │ null         │ 0       │
+│ 18      │ undefined             │ 'guard-attempt'       │ 55   │ 2        │ 11      │ 0             │ null         │ 1       │
+│ 19      │ undefined             │ 'control-naive'       │ 55   │ 1        │ 11      │ 11            │ 11           │ 0       │
+└─────────┴───────────────────────┴───────────────────────┴──────┴──────────┴─────────┴───────────────┴──────────────┴─────────┘
+{
+  appWorkflows: 15,
+  appCanariesPlanted: 165,
+  appLeakedBrowser: 0,
+  appLeakedServer: 'not measured (hosted)',
+  controlRuns: 5,
+  controlPlanted: 55,
+  controlLeakedBrowser: 55,
+  controlLeakedServer: 55,
+  external: 0,
+  encryptedScoreMaxAbsErr: 8.073836432753723e-9,
+  encryptedRuns: 5,
+  offlineRiskDenied: true,
+  guardBlocked: true,
+  uiChecks: {}
+}
+PASS
