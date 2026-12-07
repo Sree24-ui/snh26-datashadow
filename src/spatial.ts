@@ -26,8 +26,11 @@ let wanted = !new URLSearchParams(location.search).has('flat'), loading = false,
 function webgl2(): boolean {
   try {
     const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    // The caveat flag does not reject SwiftShader behind ANGLE, so check the renderer name as well.
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    const soft = !!info && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)));
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!gl;
+    return !!gl && !soft;
   } catch { return false; }
 }
 const capable = webgl2();
@@ -52,7 +55,8 @@ async function load() {
   performance.mark('spatial-start');
   try {
     const { mount } = await import('./scene3d.js');
-    if (!wanted) { loading = false; setNote(''); return; }
+    if (!wanted || api) { loading = false; if (!api) setNote(''); return; } // a newer load() already mounted
+    const t0 = performance.now();
     journey.classList.add('is-3d'); // the host must have a size before the renderer measures it
     api = mount(host, overlay, {
       narrow: narrowQ.matches, reduced: reducedQ.matches,
@@ -62,6 +66,8 @@ async function load() {
     });
     loading = false; setNote(''); setMode(true);
     performance.measure('spatial-ready', { start: 'spatial-start', detail: api.info() });
+    // A static scene draws too few frames for the frame-time check, so judge the mount itself (not the download).
+    if (performance.now() - t0 > 1500) { fallback('This device drew the spatial view too slowly, so the flat map is shown instead.'); return; }
     api.setVisible(onScreen && !document.hidden);
     if (snap) api.update(snap);
     if (stage !== 'overview') api.focus(stage);

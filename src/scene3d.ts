@@ -351,6 +351,7 @@ export function mount(host: HTMLElement, overlay: HTMLElement, o: Opts): SceneAp
   canvas.addEventListener('webglcontextrestored', restored);
 
   size();
+  renderer.compile(scene, camera); // compile shaders inside mount, so the loader's mount-time check sees their cost
   const [p0, l0] = POSES[o.narrow ? 'narrow' : 'wide'].overview;
   camera.position.copy(p0).add(new Vector3(0, 1.2, 2.4)); look.copy(l0);
   focus('overview'); // the one camera move on arrival; instant under reduced motion

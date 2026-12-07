@@ -52,10 +52,10 @@ Sizes are from the `vite build` output. The `origin/main` figures come from a bu
 
 | Asset | origin/main (gzip) | This branch (gzip) | Change |
 |---|---|---|---|
-| Initial JS (`index-*.js`) | 16.41 kB | 18.34 kB | **+1.93 kB** |
+| Initial JS (`index-*.js`) | 16.41 kB | 18.46 kB | **+2.05 kB** |
 | CSS | 7.53 kB | 7.98 kB | +0.45 kB |
 | HTML (source) | 5.65 kB | 5.97 kB | +0.33 kB |
-| **Initial load in total** | | | **+2.7 kB** |
+| **Initial load in total** | | | **+2.8 kB** |
 | `scene3d-*.js` (lazy) | none | 142.18 kB (567 kB raw) | Fetched only when the section is within 400 px of the viewport and WebGL 2 works |
 | `he-*.js` (lazy, encryption) | 507.05 kB | 507.05 kB | Unchanged |
 
@@ -82,7 +82,7 @@ All figures are from headless Chrome on an M1 at 1440 × 900.
 | Disposal (flat-map toggle) | 41 geometries and 4 textures before, then **0 and 0** after `renderer.dispose()`. The renderer context is force-lost, and the canvas, overlay labels, ResizeObserver and listeners are removed |
 | JS heap | 7.0 MB on a fresh page. 18.2 MB after the scene and a full run, which includes the encryption library. 15.0 MB after disposal, without forced GC. The scene's JS-side cost is about 3 MB |
 | Device pixel ratio | Capped at 2, or 1.5 under 640 px |
-| Slow device | If the median of the first 24 frames is over 48 ms, the scene is disposed and the flat map is shown |
+| Slow device | Two checks: the mount, including shader compilation, takes over 1.5 s; or the median of the first 24 animated frames is over 48 ms. Either disposes the scene and shows the flat map |
 
 ## Responsive results
 
@@ -108,14 +108,17 @@ All figures are from headless Chrome on an M1 at 1440 × 900.
 | Condition | Behaviour |
 |---|---|
 | WebGL disabled (`--disable-webgl --disable-webgl2 --disable-3d-apis`) | No `scene3d` request. A note says why the route is a flat map. The SVG map and board are shown, the spatial controls are hidden, the mode button is disabled, and the demo works. Screenshot: `1440-no-webgl-fallback.png` |
-| Software renderer only | Treated as no WebGL 2 (`failIfMajorPerformanceCaveat`) |
+| Software renderer only | Treated as no WebGL 2: the renderer name is checked for SwiftShader, llvmpipe or similar, because `failIfMajorPerformanceCaveat` does not reject SwiftShader behind ANGLE. The chunk is never fetched |
+| Slow mount | If mounting, including shader compilation, takes over 1.5 s (the download is not counted), the scene is disposed and the map shown |
 | `?flat` | The scene is never loaded |
 | Reader toggles the flat map | The scene is disposed (0 geometries and 0 textures left) and the map shown. Toggling back remounts with exactly one canvas |
 | Context lost | The map is shown with a note. On restore the scene remounts (one canvas, verified earlier on this branch) |
 | Import fails | "The spatial view could not load, so the flat map is shown." |
 | Reduced motion | Every state is placed at once and the camera cuts. No console errors. Screenshot: `1440-reduced-motion.png` |
 
-**Fixed in the last pass.** In flat mode the stage buttons and stage text described scene objects (glass, tablets, chamber) that were not on screen. They now hide whenever the scene is not running; the SVG map and its board carry the same facts in HTML.
+**Fixed in release review.** The first CI run failed one harness UI check ("a hung server ends the run within its deadline"). The cause: the CI runner's SwiftShader passed the capability check, so the scene mounted during the harness workflow. Under software GL with a 4× CPU slowdown, that mount blocked the main thread for 3.6 s in one task. The fix checks the renderer name, adds the mount-time guard, compiles shaders inside the mount, and stops a double toggle mounting two scenes.
+
+**Fixed in the last build pass.** In flat mode the stage buttons and stage text described scene objects (glass, tablets, chamber) that were not on screen. They now hide whenever the scene is not running; the SVG map and its board carry the same facts in HTML.
 
 ## Accessibility
 
