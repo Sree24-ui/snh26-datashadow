@@ -82,7 +82,7 @@ All figures are from headless Chrome on an M1 at 1440 × 900.
 | Disposal (flat-map toggle) | 41 geometries and 4 textures before, then **0 and 0** after `renderer.dispose()`. The renderer context is force-lost, and the canvas, overlay labels, ResizeObserver and listeners are removed |
 | JS heap | 7.0 MB on a fresh page. 18.2 MB after the scene and a full run, which includes the encryption library. 15.0 MB after disposal, without forced GC. The scene's JS-side cost is about 3 MB |
 | Device pixel ratio | Capped at 2, or 1.5 under 640 px |
-| Slow device | Two checks: the mount, including shader compilation, takes over 1.5 s; or the median of the first 24 animated frames is over 48 ms. Either disposes the scene and shows the flat map |
+| Slow device | Two checks: the mount, including PMREM generation and the first synchronous draw (which performs the blocking shader first-use checks), takes over 1.5 s; or the median of the first 24 animated frames is over 48 ms. Either disposes the scene and shows the flat map |
 
 ## Responsive results
 
@@ -108,15 +108,27 @@ All figures are from headless Chrome on an M1 at 1440 × 900.
 | Condition | Behaviour |
 |---|---|
 | WebGL disabled (`--disable-webgl --disable-webgl2 --disable-3d-apis`) | No `scene3d` request. A note says why the route is a flat map. The SVG map and board are shown, the spatial controls are hidden, the mode button is disabled, and the demo works. Screenshot: `1440-no-webgl-fallback.png` |
-| Software renderer only | Treated as no WebGL 2: the renderer name is checked for SwiftShader, llvmpipe or similar, because `failIfMajorPerformanceCaveat` does not reject SwiftShader behind ANGLE. The chunk is never fetched |
-| Slow mount | If mounting, including shader compilation, takes over 1.5 s (the download is not counted), the scene is disposed and the map shown |
+| Software renderer only | Treated as no WebGL 2: the renderer name is checked for SwiftShader, llvmpipe or similar, because `failIfMajorPerformanceCaveat` does not reject SwiftShader behind ANGLE. The chunk is never fetched. A renderer that hides its name falls through to the slow-mount check below (see Remaining limitation) |
+| Slow mount | If mounting takes over 1.5 s, the scene is disposed and the map shown. The time includes PMREM generation and the first synchronous draw, but not the download. The check runs after the mount returns: it limits a slow mount to one occurrence and cannot interrupt it (see Remaining limitation) |
 | `?flat` | The scene is never loaded |
 | Reader toggles the flat map | The scene is disposed (0 geometries and 0 textures left) and the map shown. Toggling back remounts with exactly one canvas |
 | Context lost | The map is shown with a note. On restore the scene remounts (one canvas, verified earlier on this branch) |
 | Import fails | "The spatial view could not load, so the flat map is shown." |
 | Reduced motion | Every state is placed at once and the camera cuts. No console errors. Screenshot: `1440-reduced-motion.png` |
 
-**Fixed in release review.** The first CI run failed one harness UI check ("a hung server ends the run within its deadline"). The cause: the CI runner's SwiftShader passed the capability check, so the scene mounted during the harness workflow. Under software GL with a 4× CPU slowdown, that mount blocked the main thread for 3.6 s in one task. The fix checks the renderer name, adds the mount-time guard, compiles shaders inside the mount, and stops a double toggle mounting two scenes.
+**Fixed in release review.** The first CI run failed one harness UI check ("a hung server ends the run within its deadline"). The cause: the CI runner's SwiftShader passed the capability check, so the scene mounted during the harness workflow. Under software GL with a 4× CPU slowdown, that mount blocked the main thread for 3.6 s in one task. The fix checks the renderer name, adds the mount-time guard and stops a double toggle mounting two scenes. It also queues shader compilation early with `renderer.compile()`. That call does not make the guard see shader cost: it only queues compilation and linking. The guard sees that cost because `mount()` ends with a synchronous first draw.
+
+**Measured mount breakdown** (temporary instrumented build, name check disabled; times in ms from the start of the mount):
+
+| Run | PMREM done | `compile()` called | First draw | Mount total | `KHR_parallel_shader_compile` | Longest task |
+|---|---|---|---|---|---|---|
+| SwiftShader, 4× CPU slowdown | 287 | 2096 | 35 ms | 2178 | no | 3007 ms (fell back) |
+| SwiftShader | 599 | 2100 | 48 ms | 2162 | no | 2990 ms (fell back) |
+| M1 GPU | 56 | 72 | 23 ms | 103 | yes | 104 ms (3D kept) |
+
+The cost is the environment map, not the shaders. On SwiftShader the main thread waits about 1.5–1.8 s for PMREM's GPU work. `compileAsync()` would not help: SwiftShader lacks `KHR_parallel_shader_compile`, so it would stall at first use anyway. On real GPUs, shaders and the first draw already take 23 ms.
+
+**Remaining limitation.** Software rendering is excluded by renderer name. A software-rendered browser that hides its renderer name (for example Firefox with fingerprinting resistance) passes that check. It then mounts the scene: on SwiftShader the environment-map (PMREM) work and the first draw blocked the main thread for about 3 s in one task. Only after that does the mount-time check fall back to the flat map, and it does so for the rest of the visit. No JavaScript check can interrupt a blocking WebGL call. Avoiding this stall would mean dropping the environment map, which would visibly change the materials.
 
 **Fixed in the last build pass.** In flat mode the stage buttons and stage text described scene objects (glass, tablets, chamber) that were not on screen. They now hide whenever the scene is not running; the SVG map and its board carry the same facts in HTML.
 

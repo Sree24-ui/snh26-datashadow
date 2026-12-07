@@ -351,7 +351,10 @@ export function mount(host: HTMLElement, overlay: HTMLElement, o: Opts): SceneAp
   canvas.addEventListener('webglcontextrestored', restored);
 
   size();
-  renderer.compile(scene, camera); // compile shaders inside mount, so the loader's mount-time check sees their cost
+  // compile() only queues shader compilation and linking; it does not wait for them. The synchronous draw() at the
+  // end of mount does the blocking first-use link checks, so the loader's mount-time measurement covers the PMREM
+  // work above and that first draw. compile() just lets drivers with parallel compilation start a little earlier.
+  renderer.compile(scene, camera);
   const [p0, l0] = POSES[o.narrow ? 'narrow' : 'wide'].overview;
   camera.position.copy(p0).add(new Vector3(0, 1.2, 2.4)); look.copy(l0);
   focus('overview'); // the one camera move on arrival; instant under reduced motion

@@ -252,7 +252,7 @@ A lazy-loaded Three.js (0.187.0, pinned) model of the same route, inside "Route 
 - **Labels:** HTML overlays (Archivo 600 12px uppercase, sheet fill, 1px print-red rule, ink number badge), projected from 3D anchors, clamped to the frame and nudged apart. Under 640px only the badges show, except the boundary label.
 - **Controls:** real buttons above the canvas (six stages, Replay, flat-map toggle), 44px, pressed state in ink. The stage text below is an `aria-live` region; the measured byte line sits outside it.
 - **Motion:** renders on demand; tweens of 0.3–1.5s, camera moves of 1.1s; nothing rotates or loops. Under reduced motion every state is placed at once and the camera cuts.
-- **Fallbacks:** no WebGL 2, a software renderer, `?flat`, a slow first second (median frame over 48ms), context loss or an import failure all show the SVG map with a one-line note.
+- **Fallbacks:** no WebGL 2, a software renderer (detected by renderer name), `?flat`, a slow mount (over 1.5s, including the environment map and first draw) or slow animated frames (median over 48ms), context loss or an import failure all show the SVG map with a one-line note. A software renderer that hides its name is caught only by the mount check, after a stall of about 3s.
 
 ## Do's and Don'ts
 
