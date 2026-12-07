@@ -4,7 +4,7 @@
 
 Loan pre-checks usually ask for your PAN, Aadhaar, income and debts, and send all of it to a server in readable form. DataShadow runs the same check, but the browser decides what may leave. Identity stays in the page. The bank's policy receives five broad ranges, about 100 bytes. The exact figures go out once, sealed with a CKKS key made in the page: the server computes the risk score on the ciphertext without being able to read it, and only the browser can decrypt the answer. Every request is shown on screen, and an automated harness checks that none of them carries a planted identity value.
 
-**Live:** https://snh26-datashadow.vercel.app. Production still serves the previous design (`main` @ `80ebc72`) until this branch is merged and deployed. The privacy code is identical on both, so the harness evidence below applies to both.
+**Live:** https://snh26-datashadow.vercel.app. Production serves this design (`main` @ `ebd3be1`), verified by the public harness run on 7 Dec below.
 
 ## For judges: three minutes
 
@@ -63,8 +63,8 @@ Condensed from `ENGINEERING.md` section 2.
 
 ## Verification
 
-- Public production harness (6 Dec, no credentials): 0 of 165 planted values in browser requests, leaky control 55 of 55, 0 external requests. Raw: [`harness/evidence/2026-12-06-public-production-80ebc72.json`](harness/evidence/2026-12-06-public-production-80ebc72.json).
-- This branch, local (7 Dec): 0 / 165 in browser and server, control 55 / 55, 70 / 70 tests, fuzz 10,000 runs, UI fault checks 8 / 8. Raw: [`harness/evidence/2026-12-07-local-final-transformation.json`](harness/evidence/2026-12-07-local-final-transformation.json). Details and the privacy-code hash comparison: [`transformation-2026-12-07/VERIFICATION.md`](transformation-2026-12-07/VERIFICATION.md).
+- Public production harness (7 Dec, `ebd3be1`, no credentials): 0 of 165 planted values in browser requests, leaky control 55 of 55, 0 external requests, encrypted score within 8.07e-9. Raw: [`harness/evidence/2026-12-07-public-production-ebd3be1.json`](harness/evidence/2026-12-07-public-production-ebd3be1.json); method and scope: [`transformation-2026-12-07/PRODUCTION-HARNESS.md`](transformation-2026-12-07/PRODUCTION-HARNESS.md). Previous design, 6 Dec: [`2026-12-06-public-production-80ebc72.json`](harness/evidence/2026-12-06-public-production-80ebc72.json).
+- Same build, local (7 Dec): 0 / 165 in browser and server, control 55 / 55, 70 / 70 tests, fuzz 10,000 runs, UI fault checks 8 / 8. Raw: [`harness/evidence/2026-12-07-local-final-transformation.json`](harness/evidence/2026-12-07-local-final-transformation.json). Details and the privacy-code hash comparison: [`transformation-2026-12-07/VERIFICATION.md`](transformation-2026-12-07/VERIFICATION.md).
 - Final page screenshots at 1440 px and 375 px, after a demo run and a KYC refusal: [`transformation-2026-12-07/screenshots/final/`](transformation-2026-12-07/screenshots/final/).
 - Design and technology evaluation (CSS/SVG vs Anime.js vs Three.js vs Blender): [`transformation-2026-12-07/REPORT.md`](transformation-2026-12-07/REPORT.md).
 
@@ -85,7 +85,7 @@ Encryption is still worth having because the thing that must stay private is the
 - Linear scoring only, and no result integrity (see the table above).
 - The sealed request is about 3,300 times the size of the ranges request.
 - The CSP needs `unsafe-eval` and `wasm-unsafe-eval` for node-seal; `connect-src 'self'` still holds.
-- This branch has not been run hosted yet; re-run the harness against the deployment after merge.
+- The hosted harness does not measure server-side leaks or the eight UI fault checks; the local run covers both.
 - No screen-reader or real-device testing.
 
 ---
